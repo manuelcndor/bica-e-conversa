@@ -24,6 +24,7 @@ import { PronunciationLabView } from './components/PronunciationLabView';
 import { DialogueSimulatorView } from './components/DialogueSimulatorView';
 import { CulturalArsenalView } from './components/CulturalArsenalView';
 import { PhrasebookView } from './components/PhrasebookView';
+import { ModalLayer } from './components/ModalLayer';
 import { WiktionaryLookupProvider } from './components/PortugueseText';
 import { stopCurrentAudio } from './utils/audioEngine';
 
@@ -58,19 +59,16 @@ const AppShell: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Global Wiktionary Side-Peek state
-  const [wiktionaryMounted, setWiktionaryMounted] = useState(false);
   const [wiktionaryOpen, setWiktionaryOpen] = useState(false);
   const [wiktionaryWord, setWiktionaryWord] = useState<string | null>(null);
 
   const openWiktionaryWord = useCallback((word: string) => {
-    setWiktionaryMounted(true);
     setWiktionaryWord(word);
     setWiktionaryOpen(true);
     setMobileMenuOpen(false);
   }, []);
 
   const openWiktionarySearch = useCallback(() => {
-    setWiktionaryMounted(true);
     setWiktionaryWord(null);
     setWiktionaryOpen(true);
     setMobileMenuOpen(false);
@@ -82,14 +80,8 @@ const AppShell: React.FC = () => {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && mobileMenuOpen) {
-        e.preventDefault();
-        setMobileMenuOpen(false);
-        return;
-      }
-
       const isCmdK = (e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K');
-      if (isCmdK) {
+      if (isCmdK && !wiktionaryOpen) {
         e.preventDefault();
         openWiktionarySearch();
         return;
@@ -109,7 +101,15 @@ const AppShell: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen, openWiktionarySearch, wiktionaryOpen]);
+  }, [openWiktionarySearch, wiktionaryOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const closeOnDesktop = () => { if (desktop.matches) setMobileMenuOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, [mobileMenuOpen]);
 
   const completedDaysCount = useMemo(
     () => courseData.days.filter((d) => Boolean(progressByDay[d.day]?.completed)).length,
@@ -247,6 +247,14 @@ const AppShell: React.FC = () => {
     );
   };
 
+  // Native modal dialogs render above the page, so keep feedback inside the active layer.
+  const notification = toast && (
+    <div role="status" aria-live="polite"
+      className="fixed bottom-4 right-4 z-[60] rounded-[6px] bg-[#1A1A1A] text-white px-3.5 py-2 text-[13px] font-medium shadow-md max-w-[calc(100vw-2rem)]">
+      {toast}
+    </div>
+  );
+
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#F7F6F3] text-[#37352F] select-none">
       {/* Workspace Header */}
@@ -268,6 +276,7 @@ const AppShell: React.FC = () => {
           type="button"
           onClick={() => setMobileMenuOpen(false)}
           className="lg:hidden rounded-[5px] p-1 text-[#787774] hover:bg-[#EFEFED] cursor-pointer"
+          data-initial-focus
           aria-label="Cerrar menú"
         >
           <X className="h-4 w-4" />
@@ -462,12 +471,7 @@ const AppShell: React.FC = () => {
 
         {/* Mobile Slide-Over Sidebar */}
         {mobileMenuOpen && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menú de navegación"
-            className="fixed inset-0 z-40 lg:hidden flex"
-          >
+          <ModalLayer label="Menú de navegación" onClose={() => setMobileMenuOpen(false)}>
             <div
               className="fixed inset-0 bg-black/25"
               onClick={() => setMobileMenuOpen(false)}
@@ -476,7 +480,8 @@ const AppShell: React.FC = () => {
             <aside className="relative w-[280px] max-w-[85vw] h-full border-r border-[#EBEAE6] shadow-xl z-10">
               {sidebarContent}
             </aside>
-          </div>
+            {notification}
+          </ModalLayer>
         )}
 
         {/* Main Document Pane */}
@@ -587,18 +592,17 @@ const AppShell: React.FC = () => {
         </div>
 
         {/* Global Wiktionary Side-Peek Drawer (Code-Split) */}
-        {wiktionaryMounted && (
-          <Suspense
-            fallback={
-              wiktionaryOpen ? (
+        {wiktionaryOpen && (
+          <ModalLayer label="Diccionario Wiktionary en portugués" onClose={closeWiktionary}>
+            <Suspense
+              fallback={
                 <div
-                  role="dialog"
-                  aria-modal="true"
+                  role="status"
                   aria-label="Cargando diccionario"
                   className="fixed inset-0 z-50 flex justify-end"
                 >
                   <div className="fixed inset-0 bg-black/20" aria-hidden="true" />
-                  <aside className="relative z-10 w-full sm:w-[440px] md:w-[480px] h-[88vh] sm:h-full self-end sm:self-stretch bg-white border-t sm:border-t-0 sm:border-l border-[#E9E9E7] shadow-2xl p-6 space-y-4">
+                  <aside className="relative z-10 w-full sm:w-[440px] md:w-[480px] h-[88vh] sm:h-full self-end sm:self-stretch bg-white border-t sm:border-t-0 sm:border-l border-[#E9E9E7] p-6 space-y-4">
                     <div className="h-5 w-32 rounded-[4px] bg-[#F1F1EF] animate-pulse" />
                     <div className="h-9 w-full rounded-[6px] bg-[#F7F6F3] animate-pulse" />
                     <div className="space-y-2.5 pt-2">
@@ -608,28 +612,20 @@ const AppShell: React.FC = () => {
                     </div>
                   </aside>
                 </div>
-              ) : null
-            }
-          >
-            <WiktionaryDrawer
-              isOpen={wiktionaryOpen}
-              word={wiktionaryWord}
-              onClose={closeWiktionary}
-              onNavigateWord={setWiktionaryWord}
-            />
-          </Suspense>
+              }
+            >
+              <WiktionaryDrawer
+                isOpen={wiktionaryOpen}
+                word={wiktionaryWord}
+                onClose={closeWiktionary}
+                onNavigateWord={setWiktionaryWord}
+              />
+            </Suspense>
+            {notification}
+          </ModalLayer>
         )}
 
-        {/* Minimal Toast */}
-        {toast && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="fixed bottom-4 right-4 z-50 rounded-[6px] bg-[#1A1A1A] text-white px-3.5 py-2 text-[13px] font-medium shadow-md max-w-[calc(100vw-2rem)]"
-          >
-            {toast}
-          </div>
-        )}
+        {!mobileMenuOpen && !wiktionaryOpen && notification}
       </div>
     </WiktionaryLookupProvider>
   );

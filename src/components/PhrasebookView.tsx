@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Plus, RotateCw, Trash2 } from 'lucide-react';
 import { useCourse } from '../context/CourseContext';
+import { CopyPhrasebook } from './CopyPhrasebook';
+import type { SavedPhraseDoc } from '../data/types';
 import { AudioButton } from './AudioButton';
 import { PortugueseText } from './PortugueseText';
 import { playNativeAudio, stopCurrentAudio } from '../utils/audioEngine';
@@ -44,57 +46,67 @@ export const PhrasebookView: React.FC = () => {
     [onlyLearning, savedPhrases]
   );
 
-  // Keep flashcard order stable across mastery updates (savedPhrases sorts by updatedAt desc)
+  // Freeze membership, not documents: live updates can reorder the list or change mastery.
+  const [roundKeys, setRoundKeys] = useState<string[] | null>(null);
+  const [grading, setGrading] = useState(false);
+  const [gradeError, setGradeError] = useState(false);
   const flashcardDeck = useMemo(() => {
-    return [...filteredPhrases].sort((a, b) => {
-      const byCreated = (b.createdAt || '').localeCompare(a.createdAt || '');
-      if (byCreated !== 0) return byCreated;
-      return (a.phraseKey || a.id || '').localeCompare(b.phraseKey || b.id || '');
-    });
-  }, [filteredPhrases]);
+    if (!roundKeys) return filteredPhrases;
+    const byKey = new Map(savedPhrases.map(p => [p.phraseKey, p]));
+    return roundKeys.flatMap(key => byKey.get(key) ?? []);
+  }, [roundKeys, filteredPhrases, savedPhrases]);
 
-  // Clamp index safely whenever the visible deck shrinks or changes
+  function startRound(phrases: SavedPhraseDoc[]) {
+    stopCurrentAudio();
+    setRoundKeys(phrases.length ? phrases.map(p => p.phraseKey) : null);
+    setCardIndex(0);
+    setFlipped(false);
+    setGradeError(false);
+  }
+
+  // If the initial snapshot arrives after the learner opens Flashcards, start with that deck.
   useEffect(() => {
-    setCardIndex((prev) => {
-      if (flashcardDeck.length === 0) return 0;
-      return Math.min(prev, flashcardDeck.length - 1);
-    });
-  }, [flashcardDeck.length]);
+    if (subView === 'flashcards' && !roundKeys && filteredPhrases.length) {
+      setRoundKeys(filteredPhrases.map(p => p.phraseKey));
+    }
+  }, [subView, roundKeys, filteredPhrases]);
 
-  const safeIndex =
-    flashcardDeck.length > 0 ? Math.min(cardIndex, flashcardDeck.length - 1) : 0;
-  const activeCard = flashcardDeck[safeIndex];
+  const activeCard = flashcardDeck[cardIndex];
+  const missed = flashcardDeck.filter(p => p.mastery !== 'mastered');
 
   const goPrevCard = useCallback(() => {
-    if (flashcardDeck.length === 0) return;
+    if (grading) return;
     stopCurrentAudio();
     setFlipped(false);
-    setCardIndex((i) => (i - 1 + flashcardDeck.length) % flashcardDeck.length);
-  }, [flashcardDeck.length]);
+    setGradeError(false);
+    setCardIndex(i => Math.max(0, i - 1));
+  }, [grading]);
 
   const goNextCard = useCallback(() => {
-    if (flashcardDeck.length === 0) return;
     stopCurrentAudio();
     setFlipped(false);
-    setCardIndex((i) => (i + 1) % flashcardDeck.length);
-  }, [flashcardDeck.length]);
+    setGradeError(false);
+    setCardIndex(i => i + 1);
+  }, []);
 
   const handleToggleMasteryCard = useCallback(async () => {
-    if (!activeCard?.id) return;
+    if (!activeCard?.id || grading) return;
     const nextMastery = activeCard.mastery === 'mastered' ? 'learning' : 'mastered';
-    const ok = await updatePhraseMastery(activeCard.id, nextMastery);
-    if (ok) {
-      setFlipped(false);
-      if (!onlyLearning && flashcardDeck.length > 1) {
-        setCardIndex((i) => (i + 1) % flashcardDeck.length);
-      }
+    setGrading(true);
+    try {
+      if (await updatePhraseMastery(activeCard.id, nextMastery)) goNextCard();
+      else setGradeError(true);
+    } catch {
+      setGradeError(true);
+    } finally {
+      setGrading(false);
     }
-  }, [activeCard, flashcardDeck.length, onlyLearning, updatePhraseMastery]);
+  }, [activeCard, grading, goNextCard, updatePhraseMastery]);
 
   useEffect(() => {
-    if (subView !== 'flashcards' || !activeCard) return;
+    if (subView !== 'flashcards' || !activeCard || grading) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isEditableElement(e.target) || document.querySelector('[role="dialog"]')) return;
       if (e.key === ' ') {
         e.preventDefault();
@@ -119,7 +131,7 @@ export const PhrasebookView: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeCard, goNextCard, goPrevCard, handleToggleMasteryCard, playingAudioId, subView]);
+  }, [activeCard, grading, goNextCard, goPrevCard, handleToggleMasteryCard, playingAudioId, subView]);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,10 +215,11 @@ export const PhrasebookView: React.FC = () => {
             <button
               type="button"
               role="tab"
+              disabled={grading}
               aria-selected={subView === 'flashcards'}
               onClick={() => {
                 setSubView('flashcards');
-                setFlipped(false);
+                startRound(filteredPhrases);
               }}
               className={`pb-2.5 text-[14px] font-medium border-b-2 -mb-px transition cursor-pointer ${
                 subView === 'flashcards'
@@ -235,11 +248,13 @@ export const PhrasebookView: React.FC = () => {
           {subView !== 'new' && savedPhrases.length > 0 && (
             <button
               type="button"
+              disabled={grading}
               aria-pressed={onlyLearning}
               onClick={() => {
-                setOnlyLearning((v) => !v);
-                setCardIndex(0);
-                setFlipped(false);
+                setOnlyLearning(!onlyLearning);
+                if (subView === 'flashcards') {
+                  startRound(onlyLearning ? savedPhrases : savedPhrases.filter(p => p.mastery === 'learning'));
+                }
               }}
               className={`mb-2 inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                 onlyLearning
@@ -251,6 +266,9 @@ export const PhrasebookView: React.FC = () => {
             </button>
           )}
         </div>
+        {subView === 'list' && filteredPhrases.length > 0 && (
+          <CopyPhrasebook phrases={filteredPhrases} />
+        )}
       </header>
 
       {subView === 'flashcards' && (
@@ -260,7 +278,7 @@ export const PhrasebookView: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B9A97]">
                 <div className="flex items-center gap-2.5">
                   <span className="font-mono text-[#37352F]">
-                    {safeIndex + 1} / {flashcardDeck.length}
+                    {cardIndex + 1} / {flashcardDeck.length}
                   </span>
                   <span>{activeCard.category}</span>
                 </div>
@@ -319,6 +337,7 @@ export const PhrasebookView: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
+                  disabled={grading || cardIndex === 0}
                   onClick={goPrevCard}
                   className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs cursor-pointer"
                   aria-label="Tarjeta anterior"
@@ -343,6 +362,7 @@ export const PhrasebookView: React.FC = () => {
                 {activeCard.id && (
                   <button
                     type="button"
+                    disabled={grading}
                     onClick={() => void handleToggleMasteryCard()}
                     className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
                   >
@@ -355,14 +375,19 @@ export const PhrasebookView: React.FC = () => {
 
                 <button
                   type="button"
+                  disabled={grading}
                   onClick={goNextCard}
                   className="btn-primary inline-flex items-center gap-1 px-3.5 py-1.5 text-xs cursor-pointer ml-auto"
                 >
-                  <span>Siguiente</span>
+                  <span>{cardIndex + 1 === flashcardDeck.length ? 'Terminar' : 'Siguiente'}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
 
+              {gradeError && <p role="alert">No se pudo guardar el cambio. Vuelve a intentarlo.</p>}
+              <p className="text-xs text-[#6F6E69]">
+                Al avanzar sin marcar, la frase sigue {activeCard.mastery === 'mastered' ? 'dominada' : 'en repaso'}.
+              </p>
               <div className="hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#9B9A97] pt-1">
                 <span>
                   <kbd className="kbd-hint">Espacio</kbd> voltear
@@ -380,6 +405,25 @@ export const PhrasebookView: React.FC = () => {
                 </span>
               </div>
             </>
+          ) : flashcardDeck.length > 0 ? (
+            <div className="space-y-3 border-y border-[#E9E9E7] py-5">
+              <h2 className="doc-h2 text-lg">Ronda terminada</h2>
+              <p role="status" className="text-sm">
+                Dominadas: {flashcardDeck.length - missed.length} · En repaso: {missed.length}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {missed.length > 0 && (
+                  <button type="button" className="btn-primary px-3 py-2 text-sm cursor-pointer"
+                    onClick={() => startRound(missed)}>
+                    Repasar solo las falladas
+                  </button>
+                )}
+                <button type="button" className="btn-secondary px-3 py-2 text-sm cursor-pointer"
+                  onClick={() => startRound(flashcardDeck)}>
+                  Repetir ronda
+                </button>
+              </div>
+            </div>
           ) : savedPhrases.length > 0 && onlyLearning ? (
             <div className="callout-block p-6 space-y-3 text-[14px] text-[#5D5B54]">
               <p className="font-medium text-[#1A1A1A]">
@@ -387,7 +431,7 @@ export const PhrasebookView: React.FC = () => {
               </p>
               <button
                 type="button"
-                onClick={() => setOnlyLearning(false)}
+                onClick={() => { setOnlyLearning(false); startRound(savedPhrases); }}
                 className="btn-secondary px-3 py-1.5 text-xs cursor-pointer"
               >
                 Repasar todas ({savedPhrases.length})
@@ -395,7 +439,7 @@ export const PhrasebookView: React.FC = () => {
             </div>
           ) : (
             <p className="text-[14px] text-[#787774]">
-              Guarda primero algunas frases desde los 7 días o la Guía Cultural para repasarlas en
+              Guarda primero algunas frases desde las lecciones o la Guía Cultural para repasarlas en
               modo Flashcards.
             </p>
           )}

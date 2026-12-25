@@ -12,6 +12,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { courseData, TOTAL_DAYS } from '../data/curriculum';
+import { DaySearch, remainingMinutes } from './DaySearch';
 import { useCourse } from '../context/CourseContext';
 import { AudioButton } from './AudioButton';
 import { ShadowingRecorder } from './ShadowingRecorder';
@@ -148,6 +149,11 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
           </h1>
           <p className="text-[16px] text-[#6F6E69] leading-relaxed">{dayObj.subtitle}</p>
         </div>
+
+        <DaySearch onSelectDay={onSelectDay} />
+        <p className="text-sm text-[#6F6E69]">
+          Semana {dayObj.week} · {remainingMinutes(dayObj.week, progressByDay)} min pendientes
+        </p>
 
         {/* Page Properties Table */}
         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-y-2 gap-x-6 border-y border-[#E9E9E7] py-3 text-[13px]">

@@ -42,6 +42,17 @@ export interface WiktionaryDrawerProps {
 
 type DrawerTab = 'summary' | 'full';
 
+const RECENT_KEY = 'bica.recentWords';
+
+function readRecentWords(): string[] {
+  try {
+    const stored: unknown = JSON.parse(sessionStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(stored) ? stored.filter(word => typeof word === 'string').slice(0, 8) : [];
+  } catch {
+    return [];
+  }
+}
+
 const SUGGESTED_PT_WORDS = [
   'bica',
   'desenrascar',
@@ -62,6 +73,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
   const { savedPhrases, toggleSavePhrase } = useCourse();
 
   const [activeWord, setActiveWord] = useState<string>('');
+  const [recent, setRecent] = useState(readRecentWords);
   const [history, setHistory] = useState<string[]>([]);
   const [searchInput, setSearchInput] = useState<string>('');
   const [activeTab, setActiveTab] = useState<DrawerTab>('summary');
@@ -130,7 +142,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
       setSearchInput(cleanedProp);
       if (!cleanedProp) {
         setResult(null);
-        window.setTimeout(() => searchInputRef.current?.focus(), 60);
+        setLoading(false);
       }
       return;
     }
@@ -158,16 +170,10 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
     }
   }, [isOpen, word, activeWord, stopCommonsAudio]);
 
-  // Escape key closes drawer; Cmd/Ctrl+K focuses and selects quick search while open
+  // Cmd/Ctrl+K focuses and selects quick search while open
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        stopCommonsAudio();
-        onClose();
-        return;
-      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         e.stopPropagation();
@@ -177,7 +183,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose, stopCommonsAudio]);
+  }, [isOpen]);
 
   // Cleanup audio on unmount
   useEffect(() => {
@@ -227,10 +233,19 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
 
   useEffect(() => {
     if (!isOpen || !activeWord) return;
+    setRecent(words => [activeWord, ...words.filter(word => word !== activeWord)].slice(0, 8));
     const controller = new AbortController();
     void fetchWord(activeWord, false, controller.signal);
     return () => controller.abort();
   }, [isOpen, activeWord, fetchWord]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+    } catch {
+      // Keep the in-memory list when session storage is disabled.
+    }
+  }, [recent]);
 
   const navigateInternal = useCallback(
     (nextWord: string) => {
@@ -247,7 +262,6 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
       setShowBrPronunciation(false);
       setShowEtymology(false);
       setShowRelated(false);
-      prevWordPropRef.current = cleaned;
       onNavigateWord?.(cleaned);
     },
     [activeWord, onNavigateWord, stopCommonsAudio]
@@ -261,7 +275,6 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
     setActiveWord(prevWord);
     setSearchInput(prevWord);
     setActiveTab('summary');
-    prevWordPropRef.current = prevWord;
     onNavigateWord?.(prevWord);
   }, [history, onNavigateWord, stopCommonsAudio]);
 
@@ -331,6 +344,13 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
   );
 
   const entry: WiktionaryEntry | undefined = result?.status === 'found' ? result.entry : undefined;
+
+  const lemmas = useMemo(() => {
+    if (!entry) return [];
+    const links = entry.entries.flatMap(pos => pos.definitions.flatMap(def =>
+      [def, ...def.subDefinitions].flatMap(item => item.lemmaLinks)));
+    return [...new Set(links)].filter(link => link !== entry.resolvedWord);
+  }, [entry]);
 
   const phraseKey = useMemo(() => {
     return entry ? buildWiktionaryPhraseKey(entry.resolvedWord) : '';
@@ -470,23 +490,6 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
           })}
         </div>
 
-        {/* 1-click lemma jump for inflected forms (e.g. desenrasca -> desenrascar, vê -> ver) */}
-        {def.lemmaLinks.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            {def.lemmaLinks.slice(0, 2).map((lemma) => (
-              <button
-                key={lemma}
-                type="button"
-                onClick={() => navigateInternal(lemma)}
-                className="inline-flex items-center gap-1 rounded-[5px] border border-[#E3E2DF] bg-[#F7F6F3] px-2 py-0.5 text-[12px] font-medium text-[#1A1A1A] hover:bg-[#EFEFED] transition cursor-pointer"
-              >
-                <CornerDownRight className="h-3 w-3 text-[#6F6E69]" />
-                <span>Ver entrada base: {lemma}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
         {/* Usage examples */}
         {def.examples.length > 0 && (
           <div className="space-y-1.5 pl-2.5 border-l-2 border-[#E9E9E7] mt-1.5">
@@ -586,9 +589,6 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
 
       {/* Notion Side-Peek Panel */}
       <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label="Diccionario Wiktionary en portugués"
         className="relative z-10 self-end sm:self-stretch flex flex-col w-full sm:w-[440px] max-w-full h-[calc(100%-2.5rem)] sm:h-full mt-auto sm:mt-0 bg-[#FFFFFF] text-[#37352F] border-t sm:border-t-0 sm:border-l border-[#E9E9E7] rounded-t-[10px] sm:rounded-none shadow-[-8px_0_28px_rgba(15,15,15,0.08)]"
       >
         {/* Top Utility Header */}
@@ -645,6 +645,8 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
               <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#9B9A97]" />
               <input
                 ref={searchInputRef}
+                data-initial-focus
+                autoFocus
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -676,6 +678,20 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
                   etimología.
                 </p>
               </div>
+
+              {recent.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="text-sm font-medium">Consultas recientes</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {recent.map(term => (
+                      <button key={term} type="button" onClick={() => navigateInternal(term)}
+                        className="btn-secondary px-2.5 py-1 text-sm break-all cursor-pointer">
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               <div className="space-y-2">
                 <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#9B9A97]">
@@ -795,6 +811,18 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="doc-h1 text-[26px] break-words">{entry.resolvedWord}</h2>
                 </div>
+
+                {lemmas.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {lemmas.map(lemma => (
+                      <button key={lemma} type="button" onClick={() => navigateInternal(lemma)}
+                        className="btn-primary inline-flex items-center gap-1.5 px-3 py-2 text-sm cursor-pointer">
+                        <CornerDownRight className="h-4 w-4" />
+                        Ir al lema «{lemma}»
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button

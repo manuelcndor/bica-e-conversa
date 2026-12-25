@@ -348,7 +348,9 @@ export function generateLookupCandidates(raw: string): string[] {
       // Next try exact verb form ("desenrasca", "diga", "está", "sente", "traga", "desenrascar")
       pushUnique(stem);
       // Fallback infinitive guesses if inflected page doesn't exist
-      if (stem.endsWith('a') && stem.length >= 3) {
+      if (stem === 'diga') {
+        pushUnique('dizer');
+      } else if (stem.endsWith('a') && stem.length >= 3) {
         pushUnique(stem + 'r');
       } else if (stem.endsWith('e') && stem.length >= 3) {
         pushUnique(stem.slice(0, -1) + 'ar');
