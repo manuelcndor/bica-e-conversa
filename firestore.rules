@@ -1,0 +1,212 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection lessonProgress (ID: {ownerId}_day{dayNumber}) -> fields:
+//   ownerId: string (required, immutable, 1..128),
+//   dayNumber: int (required, immutable, 1..60),
+//   completed: bool (required),
+//   quizScore: int (required, 0..100),
+//   completedDrills: list<string> (required, size <= 30, unique),
+//   updatedAt: string (required, 1..64)
+// - Collection savedPhrases (ID: {ownerId}_{phraseKey}) -> fields:
+//   ownerId: string (required, immutable, 1..128),
+//   phraseKey: string (required, immutable, 1..100),
+//   ptPt: string (required, 1..240),
+//   esMeaning: string (required, 1..240),
+//   pronunciationTip: string (optional, <= 300),
+//   category: string (required, 1..60),
+//   audioId: string (optional, <= 120),
+//   mastery: string (required, 'learning' | 'mastered'),
+//   personalNote: string (optional, <= 400),
+//   createdAt: string (required, immutable, 1..64),
+//   updatedAt: string (required, 1..64)
+// - Collection dialogueAttempts (ID: {ownerId}_{scenarioId}_{timestamp}) -> fields:
+//   ownerId: string (required, immutable, 1..128),
+//   scenarioId: string (required, 1..80),
+//   scenarioTitle: string (required, 1..140),
+//   score: int (required, 0..100),
+//   perfectTurns: int (required, 0..50, <= totalTurns),
+//   totalTurns: int (required, 1..50),
+//   completedAt: string (required, 1..64)
+//
+// Access Matrix:
+// - lessonProgress: get/list: owner only (resource.data.ownerId == request.auth.uid);
+//   create: authenticated owner with matching docId and valid schema;
+//   update: owner only with ownerId & dayNumber immutable and valid schema;
+//   delete: owner only.
+// - savedPhrases: get/list: owner only (resource.data.ownerId == request.auth.uid);
+//   create: authenticated owner with matching docId and valid schema;
+//   update: owner only with ownerId, phraseKey & createdAt immutable and valid schema;
+//   delete: owner only.
+// - dialogueAttempts: get/list: owner only (resource.data.ownerId == request.auth.uid);
+//   create: authenticated owner with owner-prefixed docId and valid schema;
+//   update: denied (immutable attempt log);
+//   delete: owner only.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function isIncomingOwner() {
+      return isAuthenticated() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidLessonProgress(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'dayNumber',
+          'completed',
+          'quizScore',
+          'completedDrills',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'dayNumber',
+          'completed',
+          'quizScore',
+          'completedDrills',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.ownerId, 128)
+        && data.dayNumber is int
+        && data.dayNumber >= 1
+        && data.dayNumber <= 60
+        && data.completed is bool
+        && data.quizScore is int
+        && data.quizScore >= 0
+        && data.quizScore <= 100
+        && data.completedDrills is list
+        && data.completedDrills.size() <= 30
+        && data.completedDrills.toSet().size() == data.completedDrills.size()
+        && isNonEmptyString(data.updatedAt, 64);
+    }
+
+    function isValidSavedPhrase(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'phraseKey',
+          'ptPt',
+          'esMeaning',
+          'category',
+          'mastery',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'phraseKey',
+          'ptPt',
+          'esMeaning',
+          'pronunciationTip',
+          'category',
+          'audioId',
+          'mastery',
+          'personalNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.phraseKey, 100)
+        && isNonEmptyString(data.ptPt, 240)
+        && isNonEmptyString(data.esMeaning, 240)
+        && isNonEmptyString(data.category, 60)
+        && data.mastery in ['learning', 'mastered']
+        && isValidOptionalString(data, 'pronunciationTip', 300)
+        && isValidOptionalString(data, 'audioId', 120)
+        && isValidOptionalString(data, 'personalNote', 400)
+        && isNonEmptyString(data.createdAt, 64)
+        && isNonEmptyString(data.updatedAt, 64);
+    }
+
+    function isValidDialogueAttempt(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'scenarioId',
+          'scenarioTitle',
+          'score',
+          'perfectTurns',
+          'totalTurns',
+          'completedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'scenarioId',
+          'scenarioTitle',
+          'score',
+          'perfectTurns',
+          'totalTurns',
+          'completedAt'
+        ])
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.scenarioId, 80)
+        && isNonEmptyString(data.scenarioTitle, 140)
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 100
+        && data.perfectTurns is int
+        && data.perfectTurns >= 0
+        && data.perfectTurns <= 50
+        && data.totalTurns is int
+        && data.totalTurns >= 1
+        && data.totalTurns <= 50
+        && data.perfectTurns <= data.totalTurns
+        && isNonEmptyString(data.completedAt, 64);
+    }
+
+    match /lessonProgress/{docId} {
+      allow get, list: if isDocOwner();
+      allow create: if isIncomingOwner()
+        && isValidLessonProgress(request.resource.data)
+        && docId == request.auth.uid + '_day' + string(request.resource.data.dayNumber);
+      allow update: if isDocOwner()
+        && isValidLessonProgress(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'dayNumber']);
+      allow delete: if isDocOwner();
+    }
+
+    match /savedPhrases/{docId} {
+      allow get, list: if isDocOwner();
+      allow create: if isIncomingOwner()
+        && isValidSavedPhrase(request.resource.data)
+        && docId == request.auth.uid + '_' + request.resource.data.phraseKey;
+      allow update: if isDocOwner()
+        && isValidSavedPhrase(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'phraseKey', 'createdAt']);
+      allow delete: if isDocOwner();
+    }
+
+    match /dialogueAttempts/{docId} {
+      allow get, list: if isDocOwner();
+      allow create: if isIncomingOwner()
+        && isValidDialogueAttempt(request.resource.data)
+        && docId.size() > request.auth.uid.size() + 1
+        && docId.size() <= 240
+        && docId[0:request.auth.uid.size() + 1] == request.auth.uid + '_';
+      allow update: if false;
+      allow delete: if isDocOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

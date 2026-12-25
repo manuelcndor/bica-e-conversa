@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+.DS_Store
+
+# VM home directory dotfiles (never commit)
+.bashrc
+.bash_logout
+.profile
+.gradle/
+.android/
+.gemini/
+.config/
+.cache/
+.npm/
+.bun/
+.local/
+
+__pycache__/
+*.pyc
+.gitconfig

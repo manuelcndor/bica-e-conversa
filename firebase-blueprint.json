@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "LessonProgress": {
+      "title": "Lesson Progress",
+      "description": "Tracks a learner's daily progress, quiz score, and completed pronunciation drills for each of the 60 course days (2 months / 8 weeks).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the learner who owns this progress record.",
+          "maxLength": 128
+        },
+        "dayNumber": {
+          "type": "integer",
+          "description": "Course day number from 1 to 60.",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the learner completed the day's core lesson."
+        },
+        "quizScore": {
+          "type": "integer",
+          "description": "Best quiz score percentage (0 to 100) for this day.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "completedDrills": {
+          "type": "array",
+          "description": "IDs of pronunciation or active drills completed for this day.",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "maxItems": 30
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 timestamp of the last update.",
+          "maxLength": 64
+        }
+      },
+      "required": ["ownerId", "dayNumber", "completed", "quizScore", "completedDrills", "updatedAt"]
+    },
+    "SavedPhrase": {
+      "title": "Saved Phrase",
+      "description": "A European Portuguese phrase or custom note saved in the learner's personal pocket phrasebook.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the learner.",
+          "maxLength": 128
+        },
+        "phraseKey": {
+          "type": "string",
+          "description": "Stable identifier for course phrases or custom phrase ID.",
+          "maxLength": 100
+        },
+        "ptPt": {
+          "type": "string",
+          "description": "European Portuguese phrase text.",
+          "maxLength": 240
+        },
+        "esMeaning": {
+          "type": "string",
+          "description": "Natural Spanish meaning or translation.",
+          "maxLength": 240
+        },
+        "pronunciationTip": {
+          "type": "string",
+          "description": "Phonetic or articulatory tip for European Portuguese pronunciation.",
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "description": "Topic category such as Cortesía, Tasca, Tondela, Aveiro, Modismo, or Propia.",
+          "maxLength": 60
+        },
+        "audioId": {
+          "type": "string",
+          "description": "Optional audio clip identifier for built-in native PT-PT neural audio.",
+          "maxLength": 120
+        },
+        "mastery": {
+          "type": "string",
+          "description": "Flashcard mastery status: learning or mastered.",
+          "enum": ["learning", "mastered"]
+        },
+        "personalNote": {
+          "type": "string",
+          "description": "Optional personal reminder or context note for upcoming conversations.",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO 8601 creation timestamp.",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 last update timestamp.",
+          "maxLength": 64
+        }
+      },
+      "required": ["ownerId", "phraseKey", "ptPt", "esMeaning", "category", "mastery", "createdAt", "updatedAt"]
+    },
+    "DialogueAttempt": {
+      "title": "Dialogue Attempt",
+      "description": "Records a completed interactive conversation simulation session and accuracy score.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the learner.",
+          "maxLength": 128
+        },
+        "scenarioId": {
+          "type": "string",
+          "description": "Identifier of the simulated conversation scenario.",
+          "maxLength": 80
+        },
+        "scenarioTitle": {
+          "type": "string",
+          "description": "Human-readable title of the conversation scenario.",
+          "maxLength": 140
+        },
+        "score": {
+          "type": "integer",
+          "description": "Percentage score (0 to 100) achieved in the dialogue.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "perfectTurns": {
+          "type": "integer",
+          "description": "Number of dialogue turns answered with native-level PT-PT choice.",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "totalTurns": {
+          "type": "integer",
+          "description": "Total turns in the simulated conversation.",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "completedAt": {
+          "type": "string",
+          "description": "ISO 8601 completion timestamp.",
+          "maxLength": 64
+        }
+      },
+      "required": ["ownerId", "scenarioId", "scenarioTitle", "score", "perfectTurns", "totalTurns", "completedAt"]
+    }
+  },
+  "firestore": {
+    "/lessonProgress/{docId}": {
+      "schema": "LessonProgress",
+      "description": "Per-user progress records for each day of the 7-day European Portuguese course."
+    },
+    "/savedPhrases/{docId}": {
+      "schema": "SavedPhrase",
+      "description": "Per-user saved phrases, flashcards, and custom conversation notes."
+    },
+    "/dialogueAttempts/{docId}": {
+      "schema": "DialogueAttempt",
+      "description": "Per-user completed roleplay conversation attempts and scores."
+    }
+  }
+}
