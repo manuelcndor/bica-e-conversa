@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { courseData, TOTAL_DAYS } from '../data/curriculum';
+import { DaySearch, remainingMinutes } from './DaySearch';
 import { useCourse } from '../context/CourseContext';
 
 interface CourseRoadmapViewProps {
@@ -90,6 +91,8 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
             el español y PT-BR hacia cenas y cafés reales en Lisboa con Don Silvino y la señora.
           </p>
         </div>
+
+        <DaySearch onSelectDay={onSelectDay} />
 
         {/* Page Properties Strip */}
         <dl className="grid grid-cols-2 sm:grid-cols-4 gap-y-3 gap-x-6 border-y border-[#E9E9E7] py-3.5 text-[13px]">
@@ -238,6 +241,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-[11.5px] text-[#9B9A97]">
                           Mes {wk.month} · Semana {wk.week} (Días {wk.startDay}–{wk.endDay})
+                          {' · '}{remainingMinutes(wk.week, progressByDay)} min pendientes
                         </span>
                         {isWeekComplete && (
                           <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#EDF3EC] px-1.5 py-0.5 text-[11px] font-medium text-[#2B6338]">
