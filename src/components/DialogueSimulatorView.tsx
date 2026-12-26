@@ -13,6 +13,7 @@ import { courseData } from '../data/curriculum';
 import { useCourse } from '../context/CourseContext';
 import type { DialogueChoice, DialogueScenario } from '../data/types';
 import { AudioButton } from './AudioButton';
+import { PortugueseTutor } from './PortugueseTutor';
 import { PortugueseText } from './PortugueseText';
 import { playNativeAudio, stopCurrentAudio } from '../utils/audioEngine';
 
@@ -22,14 +23,17 @@ function isEditableElement(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
-export const DialogueSimulatorView: React.FC = () => {
+export function DialogueSimulatorView({ startWithTutor = false }: { startWithTutor?: boolean }) {
   const {
+    user,
     dialogueAttempts,
     recordDialogueAttempt,
     playingAudioId,
     savedPhrases,
     toggleSavePhrase,
   } = useCourse();
+  const [tutorScene, setTutorScene] = useState<DialogueScenario | null>(startWithTutor ? courseData.dialogueScenarios[0] : null);
+  const tutor = tutorScene !== null;
   const [activeScenario, setActiveScenario] = useState<DialogueScenario>(
     courseData.dialogueScenarios[0]
   );
@@ -78,10 +82,10 @@ export const DialogueSimulatorView: React.FC = () => {
   }, [activeScenario.turns.length, turnIndex]);
 
   useEffect(() => {
-    if (finished) return;
+    if (finished || tutor) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isEditableElement(e.target) || document.querySelector('[role="dialog"]')) return;
+      if ((e.key === 'Enter' && e.target instanceof HTMLButtonElement) || isEditableElement(e.target) || document.querySelector('[role="dialog"]')) return;
       if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         if (playingAudioId === currentTurn.audioId) {
@@ -103,7 +107,7 @@ export const DialogueSimulatorView: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentTurn, finished, handleChoose, handleNext, playingAudioId, selectedChoice]);
+  }, [currentTurn, tutor, finished, handleChoose, handleNext, playingAudioId, selectedChoice]);
 
   const perfectTurns = history.filter((h) => h.quality === 'native').length;
   const okTurns = history.filter((h) => h.quality === 'ok').length;
@@ -151,51 +155,75 @@ export const DialogueSimulatorView: React.FC = () => {
         <div className="space-y-2">
           <h1 className="doc-h1">Simulador de charlas</h1>
           <p className="text-[17px] text-[#6F6E69] leading-relaxed">
-            Escenarios interactivos con Don Silvino (Aveiro) y la señora (Tondela) en Lisboa.
-            Escucha cada intervención y elige la respuesta más natural en PT-PT.
+            {tutor
+              ? 'Responde con tus propias palabras. Recibirás una corrección en español y otra pregunta en portugués de Portugal.'
+              : 'Escucha a Don Silvino y a su amiga de Tondela y elige la respuesta más natural en Portugal.'}
           </p>
         </div>
 
-        {/* Clean Scenario Selector List */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {courseData.dialogueScenarios.map((sc, idx) => {
-            const isSelected = sc.id === activeScenario.id;
-            const best = bestScoreFor(sc.id);
-            return (
-              <button
-                key={sc.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => resetScenario(sc)}
-                className={`text-left rounded-[6px] border px-3.5 py-2.5 transition cursor-pointer ${
-                  isSelected
-                    ? 'border-[#1A1A1A] bg-[#F7F6F3]'
-                    : 'border-[#E9E9E7] bg-white hover:bg-[#FAFAFA]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#9B9A97]">
-                  <span className="tabular-nums">
-                    0{idx + 1} · {sc.difficulty}
-                  </span>
-                  {best !== null && (
-                    <span className="tabular-nums text-[#2B6338] font-medium">
-                      Mejor: {best}%
-                    </span>
-                  )}
-                </div>
-                <p className="doc-h2 text-[18px] mt-1">
-                  {sc.title}
-                </p>
-                <p className="text-xs text-[#787774] mt-0.5">{sc.regionTag}</p>
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap gap-x-5 border-b border-[#E9E9E7]" role="group" aria-label="Modo de conversación">
+          {['Charlas guiadas', 'Profesor de portugués'].map((name, index) => (
+            <button key={name} type="button" aria-pressed={tutor === (index === 1)}
+              onClick={() => { stopCurrentAudio(); setTutorScene(index === 1 ? tutorScene ?? activeScenario : null); }}
+              className="cursor-pointer py-2 border-b-2 border-transparent text-[#6F6E69] aria-pressed:border-[#1A1A1A] aria-pressed:text-[#1A1A1A] aria-pressed:font-semibold">
+              {name}
+            </button>
+          ))}
         </div>
+        {tutor ? (
+          <label className="block text-sm font-medium">Escena
+            <select className="block mt-1 w-full rounded-[6px] border border-[#D3D1CB] px-2 py-2 text-base bg-white"
+              value={tutorScene.id}
+              onChange={event => {
+                stopCurrentAudio();
+                setTutorScene(courseData.dialogueScenarios.find(sc => sc.id === event.target.value) ?? activeScenario);
+              }}>
+              {courseData.dialogueScenarios.map(sc => <option key={sc.id} value={sc.id}>{sc.title}</option>)}
+            </select>
+          </label>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {courseData.dialogueScenarios.map((sc, idx) => {
+              const isSelected = sc.id === activeScenario.id;
+              const best = bestScoreFor(sc.id);
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => resetScenario(sc)}
+                  className={`text-left rounded-[6px] border px-3.5 py-2.5 transition cursor-pointer ${
+                    isSelected
+                      ? 'border-[#1A1A1A] bg-[#F7F6F3]'
+                      : 'border-[#E9E9E7] bg-white hover:bg-[#FAFAFA]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#9B9A97]">
+                    <span className="tabular-nums">
+                      0{idx + 1} · {sc.difficulty}
+                    </span>
+                    {best !== null && (
+                      <span className="tabular-nums text-[#2B6338] font-medium">
+                        Mejor: {best}%
+                      </span>
+                    )}
+                  </div>
+                  <p className="doc-h2 text-[18px] mt-1">
+                    {sc.title}
+                  </p>
+                  <p className="text-xs text-[#787774] mt-0.5">{sc.regionTag}</p>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </header>
 
       <hr className="border-[#E9E9E7]" />
 
-      {/* Active Scenario Document Stage */}
+      {tutor ? (
+        <PortugueseTutor key={JSON.stringify([tutorScene.id, user?.uid])} scene={tutorScene} />
+      ) : (
       <section className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
@@ -476,6 +504,7 @@ export const DialogueSimulatorView: React.FC = () => {
           </div>
         )}
       </section>
+      )}
     </article>
   );
 };
