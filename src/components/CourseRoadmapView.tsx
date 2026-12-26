@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, ChevronRight } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Clock, Coffee, Play } from 'lucide-react';
 import { courseData, TOTAL_DAYS } from '../data/curriculum';
+import { AudioButton } from './AudioButton';
+import { PortugueseText } from './PortugueseText';
+import { Azulejo } from './Azulejo';
 import { DaySearch, remainingMinutes } from './DaySearch';
 import { useCourse } from '../context/CourseContext';
 
@@ -76,108 +79,82 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
     });
   }, [filter]);
 
-  const pct = Math.round((completedDays / TOTAL_DAYS) * 100);
+  const phrase = nextDayObj.phrases[0];
+  const finished = completedDays === TOTAL_DAYS;
 
   return (
-    <article className="space-y-9 pb-16">
-      {/* Header */}
-      <header className="space-y-4">
-        <div className="space-y-2">
-          <h1 className="doc-h1">
-            <span className="block font-sans text-base leading-normal tracking-normal font-medium text-[#6F6E69] mb-2">Plan de 2 meses</span>
-            Portugués de Portugal
+    <article className="pb-16">
+      <header className="cover pb-8 sm:pb-10 border-b border-[#E9E9E7]">
+        <div>
+          <div className="flex flex-wrap items-center justify-center min-[44rem]:justify-start gap-x-4 gap-y-1 text-[15px]">
+            <span className="inline-flex items-center gap-2 font-semibold text-azul">
+              <Coffee className="h-5 w-5" aria-hidden="true" />
+              {finished ? 'Curso completado' : `Hoy, día ${nextDayObj.day}`}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[#6F6E69]">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+              {nextDayObj.durationMin} min
+            </span>
+          </div>
+          <h1 lang="pt-PT" className={`doc-h1 ${phrase.ptPt.length > 46 ? 'long-phrase' : ''}`}>
+            <PortugueseText text={phrase.ptPt} />
           </h1>
-          <p className="text-[17px] text-[#6F6E69] leading-relaxed">
-            60 micro-sesiones de 10 a 15 minutos distribuidas en 8 semanas: ritmo sostenible desde
-            el español y PT-BR hacia cenas y cafés reales en Lisboa con Don Silvino y la señora.
-          </p>
+          <p className="text-[18px] leading-snug text-[#6F6E69] text-balance">{phrase.esMeaning}</p>
+          <div className="cover-actions flex flex-wrap items-center justify-center min-[44rem]:justify-start gap-2 mt-6">
+            <button
+              type="button"
+              onClick={() => onSelectDay(nextDayObj.day)}
+              className="btn-primary px-3 sm:px-4 min-h-11 cursor-pointer"
+            >
+              {finished ? `Repasar día ${nextDayObj.day}` : `Empezar día ${nextDayObj.day}`}
+            </button>
+            <AudioButton audioId={phrase.audioId} variant="subtle" showSlow={false} />
+          </div>
+        </div>
+        <img alt="" src="/lisboa.webp" width="900" height="720" fetchPriority="high" />
+      </header>
+
+      <section className="pt-7">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+          <h2 className="doc-h2 text-[32px]">Tu ruta de 60 días</h2>
+          <details className="text-sm text-[#6F6E69] open:w-full">
+            <summary className="cursor-pointer hover:text-azul">
+              {completedDays} de {TOTAL_DAYS} días completados ({Math.round(completedDays / TOTAL_DAYS * 100)}%)
+            </summary>
+            <ul className="flex flex-wrap gap-x-6 gap-y-1 mt-2">
+              <li>Mes 1 · Base PT-PT · {month1Done}/30 días</li>
+              <li>Mes 2 · Cultura y fluidez · {month2Done}/30 días</li>
+              <li>{savedPhrases.length} frases guardadas · {dialogueAttempts.length} charlas</li>
+            </ul>
+          </details>
         </div>
 
         <DaySearch onSelectDay={onSelectDay} />
 
-        {/* Page Properties Strip */}
-        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-y-3 gap-x-6 border-y border-[#E9E9E7] py-3.5 text-[13px]">
-          <div>
-            <dt className="text-[#9B9A97] text-[11.5px]">Progreso total</dt>
-            <dd className="tabular-nums font-semibold text-[#1A1A1A] mt-0.5">
-              {completedDays}/{TOTAL_DAYS} días ({pct}%)
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[#9B9A97] text-[11.5px]">Mes 1 · Base PT-PT</dt>
-            <dd className="tabular-nums font-medium text-[#37352F] mt-0.5">
-              {month1Done}/30 días
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[#9B9A97] text-[11.5px]">Mes 2 · Cultura y fluidez</dt>
-            <dd className="tabular-nums font-medium text-[#37352F] mt-0.5">
-              {month2Done}/30 días
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[#9B9A97] text-[11.5px]">Práctica guardada</dt>
-            <dd className="text-[#37352F] font-medium mt-0.5">
-              {savedPhrases.length} frases · {dialogueAttempts.length} charlas
-            </dd>
-          </div>
-        </dl>
-      </header>
-
-      {/* Recommended Next Session Callout */}
-      <section className="callout-block p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#9B9A97]">
-            {completedDays >= TOTAL_DAYS
-              ? 'Curso completado'
-              : `Siguiente sesión recomendada · Mes ${nextDayObj.month}, Semana ${nextDayObj.week}`}
-          </p>
-          <p className="doc-h2 text-[22px]">
-            Día {nextDayObj.day}. {nextDayObj.title}
-          </p>
-          <p className="text-[13.5px] text-[#6F6E69]">
-            {nextDayObj.durationMin} min · {nextDayObj.subtitle}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onSelectDay(nextDayObj.day)}
-          className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-[13.5px] shrink-0 cursor-pointer self-start sm:self-center"
-        >
-          <span>{completedDays === 0 ? 'Empezar Día 1' : `Ir al Día ${nextDayObj.day}`}</span>
-          <ArrowRight className="h-4 w-4" />
-        </button>
-      </section>
-
-      {/* Filters + Expand/Collapse controls */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9E9E7]">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2" role="tablist" aria-label="Filtrar ruta">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[#E9E9E7] mt-4">
+          <div className="flex flex-wrap gap-x-3 sm:gap-x-6 gap-y-1" role="group" aria-label="Filtrar ruta">
             {(
               [
-                ['all', 'Todo (60 días)'],
-                ['m1', 'Mes 1 (1–30)'],
-                ['m2', 'Mes 2 (31–60)'],
+                ['all', 'Todo'],
+                ['m1', 'Mes 1'],
+                ['m2', 'Mes 2'],
                 ['pending', 'Pendientes'],
-                ['reviews', 'Repasos e hitos'],
+                ['reviews', 'Repasos'],
               ] as [FilterMode, string][]
             ).map(([key, label]) => (
               <button
                 key={key}
                 type="button"
-                role="tab"
-                aria-selected={filter === key}
+                aria-pressed={filter === key}
+                aria-label={key === 'reviews' ? 'Repasos e hitos' : undefined}
                 onClick={() => {
                   setFilter(key);
-                  if (key === 'pending' || key === 'reviews') {
-                    expandAllWeeks(true);
-                  }
+                  if (key === 'pending' || key === 'reviews') expandAllWeeks(true);
                 }}
-                className={`pb-2.5 text-[13.5px] font-medium whitespace-nowrap border-b-2 -mb-px transition cursor-pointer ${
+                className={`pb-2.5 text-sm sm:text-[15px] font-medium whitespace-nowrap border-b-2 -mb-px transition cursor-pointer ${
                   filter === key
-                    ? 'border-[#1A1A1A] text-[#1A1A1A]'
-                    : 'border-transparent text-[#787774] hover:text-[#1A1A1A]'
+                    ? 'border-azul text-azul'
+                    : 'border-transparent text-[#6F6E69] hover:text-[#1A1A1A]'
                 }`}
               >
                 {label}
@@ -185,19 +162,13 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
             ))}
           </div>
 
-          <div className="flex items-center gap-2 pb-2 text-xs">
-            <button
-              type="button"
-              onClick={() => expandAllWeeks(true)}
-              className="btn-ghost px-2 py-1 text-xs cursor-pointer"
-            >
+          <div className="flex items-center gap-2 pb-2">
+            <button type="button" onClick={() => expandAllWeeks(true)}
+              className="btn-ghost px-2 py-1 text-sm cursor-pointer">
               Expandir todo
             </button>
-            <button
-              type="button"
-              onClick={() => expandAllWeeks(false)}
-              className="btn-ghost px-2 py-1 text-xs cursor-pointer"
-            >
+            <button type="button" onClick={() => expandAllWeeks(false)}
+              className="btn-ghost px-2 py-1 text-sm cursor-pointer">
               Plegar
             </button>
           </div>
@@ -205,6 +176,9 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
 
         {/* Weeks Accordion */}
         <div className="divide-y divide-[#E9E9E7] border-b border-[#E9E9E7]">
+          {finished && filter === 'pending' && (
+            <p className="py-5">¡Has completado las 60 sesiones! Puedes volver a cualquier día desde «Todo».</p>
+          )}
           {visibleWeeks.map((wk) => {
             const allWeekDays = courseData.days.filter((d) => d.week === wk.week);
             const weekDoneCount = allWeekDays.filter(
@@ -230,18 +204,12 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                   aria-expanded={isOpen}
                   className="w-full flex items-start justify-between gap-3 text-left group cursor-pointer"
                 >
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <span className="mt-1 text-[#9B9A97] group-hover:text-[#1A1A1A]">
-                      {isOpen ? (
-                        <ChevronDown className="h-4 w-4" />
-                      ) : (
-                        <ChevronRight className="h-4 w-4" />
-                      )}
-                    </span>
+                  <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+                    <Azulejo size={42} />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="tabular-nums text-[11.5px] text-[#9B9A97]">
-                          Mes {wk.month} · Semana {wk.week} (Días {wk.startDay}–{wk.endDay})
+                        <span className="tabular-nums text-[13px] text-[#6F6E69]">
+                          <strong className="text-azul font-semibold">Semana {wk.week}</strong> · Días {wk.startDay}–{wk.endDay}
                           {' · '}{remainingMinutes(wk.week, progressByDay)} min pendientes
                         </span>
                         {isWeekComplete && (
@@ -251,20 +219,21 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                           </span>
                         )}
                       </div>
-                      <h2 className="doc-h2 text-[21px] mt-0.5 group-hover:text-[#2383E2] transition">
+                      <span className="block doc-h2 text-[24px] mt-1 group-hover:text-azul transition">
                         {wk.title}
-                      </h2>
-                      <p className="text-[13px] text-[#787774] mt-0.5">{wk.focus}</p>
+                      </span>
+                      <p className="text-[15px] text-[#6F6E69] mt-0.5">{wk.focus}</p>
                     </div>
                   </div>
 
-                  <span className="tabular-nums text-xs text-[#6F6E69] shrink-0 pt-1">
+                  <span className="flex items-center gap-2 tabular-nums text-sm text-[#6F6E69] shrink-0 pt-1">
                     {weekDoneCount}/{allWeekDays.length}
+                    {isOpen ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                   </span>
                 </button>
 
                 {isOpen && (
-                  <div className="mt-3 ml-6 divide-y divide-[#F1F1EF] border-t border-[#F1F1EF]">
+                  <div className="mt-4 sm:ml-[58px] divide-y divide-[#F1F1EF] border-t border-[#F1F1EF]">
                     {filteredDays.map((d) => {
                       const done = Boolean(progressByDay[d.day]?.completed);
                       const isRecommended = d.day === nextDayObj.day && !done;
@@ -273,7 +242,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                           key={d.day}
                           type="button"
                           onClick={() => onSelectDay(d.day)}
-                          className="w-full py-2.5 px-2 -mx-2 rounded-[5px] flex items-center justify-between gap-3 text-left hover:bg-[#F7F6F3] transition cursor-pointer"
+                          className="w-full py-3 px-2 rounded-[5px] flex items-center justify-between gap-3 text-left hover:bg-[#F7F6F3] transition cursor-pointer"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span
@@ -281,16 +250,16 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                                 done
                                   ? 'bg-[#EDF3EC] border-[#BBDAC0] text-[#2B6338]'
                                   : isRecommended
-                                  ? 'border-[#1A1A1A] text-[#1A1A1A]'
+                                  ? 'border-azul text-azul'
                                   : 'border-[#E3E2DF] text-transparent'
                               }`}
                             >
-                              <Check className="h-3 w-3" />
+                              {isRecommended ? <Play className="h-2.5 w-2.5 fill-current" aria-label="Siguiente sesión" /> : <Check className="h-3 w-3" />}
                             </span>
 
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="tabular-nums text-xs text-[#9B9A97]">
+                                <span className="tabular-nums text-sm text-[#6F6E69]">
                                   Día {d.day}
                                 </span>
                                 <span className="text-[16px] font-semibold text-[#1A1A1A]">
@@ -307,13 +276,13 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[12.5px] text-[#787774] truncate">
+                              <p className="text-[14px] text-[#6F6E69]">
                                 {d.title}
                               </p>
                             </div>
                           </div>
 
-                          <span className="tabular-nums text-[11.5px] text-[#9B9A97] shrink-0">
+                          <span className="tabular-nums text-[13px] text-[#6F6E69] shrink-0">
                             {d.durationMin}m
                           </span>
                         </button>
@@ -328,8 +297,8 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
       </section>
 
       {/* Quick Practice Links */}
-      <section className="space-y-2.5">
-        <h2 className="doc-h2 text-[16px]">Herramientas complementarias</h2>
+      <section className="space-y-2.5 mt-8">
+        <h2 className="doc-h2 text-[24px]">Para practicar</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <button
             type="button"

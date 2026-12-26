@@ -24,6 +24,7 @@ import { PronunciationLabView } from './components/PronunciationLabView';
 import { DialogueSimulatorView } from './components/DialogueSimulatorView';
 import { CulturalArsenalView } from './components/CulturalArsenalView';
 import { PhrasebookView } from './components/PhrasebookView';
+import { Azulejo } from './components/Azulejo';
 import { ModalLayer } from './components/ModalLayer';
 import { WiktionaryLookupProvider } from './components/PortugueseText';
 import { stopCurrentAudio } from './utils/audioEngine';
@@ -53,9 +54,10 @@ const AppShell: React.FC = () => {
     toast,
   } = useCourse();
 
-  const [activeTab, setActiveTab] = useState<TabKey>('roadmap');
+  const [activeTab, setActiveTab] = useState<TabKey>(() => window.location.hash === '#profesor' ? 'dialogues' : 'roadmap');
+  const [openTutor, setOpenTutor] = useState(() => window.location.hash === '#profesor');
   const [selectedDay, setSelectedDay] = useState<number>(1);
-  const [openWeeks, setOpenWeeks] = useState<Record<number, boolean>>({ 1: true });
+  const [openWeeks, setOpenWeeks] = useState<Record<number, boolean>>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Global Wiktionary Side-Peek state
@@ -128,7 +130,7 @@ const AppShell: React.FC = () => {
 
   const currentBreadcrumb =
     activeTab === 'roadmap'
-      ? 'Mapa de 2 meses (60 días)'
+      ? 'Portugués de Portugal'
       : activeTab === 'plan'
       ? `Sem. ${activeDayObj.week} · Día ${activeDayObj.day} · ${activeDayObj.shortTitle}`
       : activeTab === 'pronunciation'
@@ -142,6 +144,7 @@ const AppShell: React.FC = () => {
   const selectDay = useCallback((day: number) => {
     stopCurrentAudio();
     const target = courseData.days.find((d) => d.day === day);
+    setOpenTutor(false);
     setSelectedDay(day);
     if (target) {
       setOpenWeeks((prev) => ({ ...prev, [target.week]: true }));
@@ -153,6 +156,7 @@ const AppShell: React.FC = () => {
 
   const selectTool = useCallback((tab: TabKey) => {
     stopCurrentAudio();
+    setOpenTutor(false);
     setActiveTab(tab);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0 });
@@ -166,7 +170,7 @@ const AppShell: React.FC = () => {
     const monthWeeks = courseData.weeks.filter((w) => w.month === monthNum);
     return (
       <div className="space-y-0.5">
-        <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#9B9A97]">
+        <p className="px-2 pb-1 text-[13px] font-semibold text-[#6F6E69]">
           {monthNum === 1 ? 'Mes 1 · Días 1–30' : 'Mes 2 · Días 31–60'}
         </p>
         {monthWeeks.map((wk) => {
@@ -219,7 +223,7 @@ const AppShell: React.FC = () => {
                         onClick={() => selectDay(d.day)}
                         className={`w-full flex items-center justify-between gap-1.5 rounded-[5px] px-2 py-1 text-[14px] text-left transition cursor-pointer ${
                           isActive
-                            ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
+                            ? 'bg-[#E5EAF3] text-azul font-semibold'
                             : 'text-[#6F6E69] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
                         }`}
                       >
@@ -262,9 +266,9 @@ const AppShell: React.FC = () => {
         <button
           type="button"
           onClick={() => selectTool('roadmap')}
-          className="wordmark text-[clamp(24px,8.5vw,30px)] cursor-pointer"
+          className="wordmark flex items-center gap-2 text-[clamp(21px,7vw,29px)] cursor-pointer"
         >
-          Bica &amp; Conversa
+          <Azulejo size={28} /> Bica &amp; Conversa
         </button>
 
         <button
@@ -288,7 +292,7 @@ const AppShell: React.FC = () => {
         </div>
         <div className="h-[3px] w-full bg-[#E5E3DF] overflow-hidden rounded-xs">
           <div
-            className="h-full bg-[#1A1A1A] transition-all"
+            className="h-full bg-azul transition-all"
             style={{ width: `${Math.round((completedDaysCount / TOTAL_DAYS) * 100)}%` }}
           />
         </div>
@@ -304,11 +308,11 @@ const AppShell: React.FC = () => {
             onClick={() => selectTool('roadmap')}
             className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'roadmap'
-                ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
+                ? 'bg-[#E5EAF3] text-azul font-semibold'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
             }`}
           >
-            <Calendar className="h-3.5 w-3.5 text-[#787774] shrink-0" />
+            <Calendar className="h-4 w-4 text-azul shrink-0" />
             <span className="truncate">Mapa de 2 meses</span>
           </button>
 
@@ -324,13 +328,9 @@ const AppShell: React.FC = () => {
           </button>
         </div>
 
-        {/* Collapsible Weeks by Month */}
-        {renderMonthWeeks(1)}
-        {renderMonthWeeks(2)}
-
         {/* Practice Tools */}
         <div className="space-y-0.5 pt-1 border-t border-[#EBEAE6]">
-          <p className="px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#9B9A97]">
+          <p className="px-2 pt-2 pb-1 text-[13px] font-semibold text-[#6F6E69]">
             Práctica y guía
           </p>
           <button
@@ -339,11 +339,11 @@ const AppShell: React.FC = () => {
             onClick={() => selectTool('pronunciation')}
             className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'pronunciation'
-                ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
+                ? 'bg-[#E5EAF3] text-azul font-semibold'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
             }`}
           >
-            <Mic className="h-3.5 w-3.5 text-[#787774] shrink-0" />
+            <Mic className="h-4 w-4 text-azul shrink-0" />
             <span className="truncate">Laboratorio PT-BR → PT-PT</span>
           </button>
 
@@ -353,11 +353,11 @@ const AppShell: React.FC = () => {
             onClick={() => selectTool('dialogues')}
             className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'dialogues'
-                ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
+                ? 'bg-[#E5EAF3] text-azul font-semibold'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
             }`}
           >
-            <MessageSquare className="h-3.5 w-3.5 text-[#787774] shrink-0" />
+            <MessageSquare className="h-4 w-4 text-azul shrink-0" />
             <span className="truncate">Simulador de charlas</span>
           </button>
 
@@ -367,11 +367,11 @@ const AppShell: React.FC = () => {
             onClick={() => selectTool('arsenal')}
             className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'arsenal'
-                ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
+                ? 'bg-[#E5EAF3] text-azul font-semibold'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
             }`}
           >
-            <BookOpen className="h-3.5 w-3.5 text-[#787774] shrink-0" />
+            <BookOpen className="h-4 w-4 text-azul shrink-0" />
             <span className="truncate">Guía cultural y modismos</span>
           </button>
 
@@ -381,12 +381,12 @@ const AppShell: React.FC = () => {
             onClick={() => selectTool('phrasebook')}
             className={`w-full flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'phrasebook'
-                ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
+                ? 'bg-[#E5EAF3] text-azul font-semibold'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
             }`}
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <Bookmark className="h-3.5 w-3.5 text-[#787774] shrink-0" />
+              <Bookmark className="h-4 w-4 text-azul shrink-0" />
               <span className="truncate">Mi cuaderno de frases</span>
             </span>
             {savedPhrases.length > 0 && (
@@ -401,17 +401,21 @@ const AppShell: React.FC = () => {
             onClick={openWiktionarySearch}
             className={`w-full flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               wiktionaryOpen
-                ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
+                ? 'bg-[#E5EAF3] text-azul font-semibold'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
             }`}
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <Search className="h-3.5 w-3.5 text-[#787774] shrink-0" />
+              <Search className="h-4 w-4 text-azul shrink-0" />
               <span className="truncate">Diccionario PT</span>
             </span>
             <kbd className="kbd-hint hidden sm:inline">/</kbd>
           </button>
         </div>
+
+        {/* Collapsible Weeks by Month */}
+        {renderMonthWeeks(1)}
+        {renderMonthWeeks(2)}
       </nav>
 
       {/* Account Footer */}
@@ -567,7 +571,9 @@ const AppShell: React.FC = () => {
           {/* Document Reading Area */}
           <main
             id="main-content"
-            className="flex-1 w-full max-w-[780px] mx-auto px-5 sm:px-10 pt-8 sm:pt-12"
+            className={`flex-1 w-full mx-auto px-5 sm:px-10 pt-6 sm:pt-10 ${
+              activeTab === 'roadmap' ? 'max-w-[960px]' : 'max-w-[780px]'
+            }`}
           >
             {activeTab === 'roadmap' && (
               <CourseRoadmapView onSelectDay={selectDay} onNavigateTab={selectTool} />
@@ -580,7 +586,7 @@ const AppShell: React.FC = () => {
               />
             )}
             {activeTab === 'pronunciation' && <PronunciationLabView />}
-            {activeTab === 'dialogues' && <DialogueSimulatorView />}
+            {activeTab === 'dialogues' && <DialogueSimulatorView startWithTutor={openTutor} />}
             {activeTab === 'arsenal' && <CulturalArsenalView />}
             {activeTab === 'phrasebook' && <PhrasebookView />}
           </main>

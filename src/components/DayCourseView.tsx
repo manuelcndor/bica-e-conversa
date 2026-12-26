@@ -6,12 +6,16 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  Clock,
   Eye,
+  Headphones,
+  ListChecks,
   EyeOff,
   Mic,
   RotateCcw,
 } from 'lucide-react';
 import { courseData, TOTAL_DAYS } from '../data/curriculum';
+import { Azulejo } from './Azulejo';
 import { DaySearch, remainingMinutes } from './DaySearch';
 import { useCourse } from '../context/CourseContext';
 import { AudioButton } from './AudioButton';
@@ -125,80 +129,69 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
 
   return (
     <article className="space-y-10 pb-16">
-      {/* Document Title + Notion-style Page Properties */}
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B9A97]">
+      <header className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
           <button
             type="button"
             onClick={() => onNavigateTab('roadmap')}
-            className="inline-flex items-center gap-1 hover:text-[#1A1A1A] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 font-medium text-azul hover:underline cursor-pointer"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>
-              Mes {dayObj.month} · Semana {dayObj.week}: {dayObj.weekTitle}
-            </span>
+            <ArrowLeft size={16} /> Volver a la ruta
           </button>
-          <span className="tabular-nums">
-            Día {dayObj.day} de {TOTAL_DAYS}
+          <span className="text-[#6F6E69]">
+            Semana {dayObj.week} · {remainingMinutes(dayObj.week, progressByDay)} min pendientes
           </span>
+        </div>
+
+        <div className="flex items-center gap-3 text-sm text-[#6F6E69]">
+          <Azulejo size={44} />
+          <div>
+            <p className="text-azul font-semibold">Día {dayObj.day} de {TOTAL_DAYS}</p>
+            <p>{dayObj.weekTitle}</p>
+          </div>
         </div>
 
         <div className="space-y-2">
           <h1 className="doc-h1">
-            Día {dayObj.day}. {dayObj.title}
+            <span className="sr-only">Día {dayObj.day}. </span>{dayObj.title}
           </h1>
           <p className="text-[17px] text-[#6F6E69] leading-relaxed">{dayObj.subtitle}</p>
         </div>
 
-        <DaySearch onSelectDay={onSelectDay} />
-        <p className="text-sm text-[#6F6E69]">
-          Semana {dayObj.week} · {remainingMinutes(dayObj.week, progressByDay)} min pendientes
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#6F6E69]">
+          <span className="inline-flex items-center gap-1.5">
+            <Clock size={15} aria-hidden="true" /> {dayObj.durationMin} min
+          </span>
+          <span className={`rounded-[4px] px-2 py-0.5 ${kindBadge.cls}`}>{kindBadge.label}</span>
+          {dayProgress?.completed ? (
+            <span className="inline-flex items-center gap-1 text-[#2B6338]">
+              <Check size={15} /> Completado{dayProgress.quizScore != null && ` · ${dayProgress.quizScore}%`}
+            </span>
+          ) : <span>Pendiente</span>}
+        </div>
 
-        {/* Page Properties Table */}
-        <dl className="grid grid-cols-1 sm:grid-cols-3 gap-y-2 gap-x-6 border-y border-[#E9E9E7] py-3 text-[13px]">
-          <div className="flex items-center gap-3">
-            <dt className="text-[#9B9A97] w-20 shrink-0">Duración</dt>
-            <dd className="text-[#37352F] font-medium">{dayObj.durationMin} min</dd>
-          </div>
-          <div className="flex items-center gap-3">
-            <dt className="text-[#9B9A97] w-20 shrink-0">Tipo</dt>
-            <dd>
-              <span
-                className={`inline-block rounded-[4px] px-2 py-0.5 text-xs font-medium ${kindBadge.cls}`}
-              >
-                {kindBadge.label}
-              </span>
-            </dd>
-          </div>
-          <div className="flex items-center gap-3">
-            <dt className="text-[#9B9A97] w-20 shrink-0">Estado</dt>
-            <dd>
-              {dayProgress?.completed ? (
-                <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#EDF3EC] px-2 py-0.5 text-xs font-medium text-[#2B6338]">
-                  <Check className="h-3 w-3" />
-                  Completado{dayProgress.quizScore ? ` · ${dayProgress.quizScore}%` : ''}
-                </span>
-              ) : (
-                <span className="inline-flex items-center rounded-[4px] bg-[#F1F1EF] px-2 py-0.5 text-xs font-medium text-[#6F6E69]">
-                  Pendiente
-                </span>
-              )}
-            </dd>
-          </div>
-        </dl>
+        <DaySearch onSelectDay={onSelectDay} />
+        <nav aria-label="Secciones de la sesión"
+          className="flex flex-wrap items-center gap-x-6 gap-y-2 pb-4 border-b border-[#E9E9E7] font-medium text-azul">
+          <a href="#frases" className="inline-flex items-center gap-2 hover:underline">
+            <Headphones size={17} aria-hidden="true" /> Ir a las frases
+          </a>
+          <a href="#prueba" className="inline-flex items-center gap-2 hover:underline">
+            <ListChecks size={18} aria-hidden="true" /> Ir a la prueba
+          </a>
+        </nav>
       </header>
 
       {/* Section 1: Pareto Callout Block */}
       <section className="space-y-4">
-        <h2 className="doc-h2 text-[24px]">1. {dayObj.paretoRuleTitle}</h2>
-        <p className="text-[15px] text-[#37352F] leading-[1.68]">{dayObj.paretoRuleSummary}</p>
+        <h2 className="doc-h2 text-[27px]"><span className="text-azul">1. </span>{dayObj.paretoRuleTitle}</h2>
+        <p className="text-base text-[#37352F] leading-[1.68]">{dayObj.paretoRuleSummary}</p>
 
         <div className="callout-block p-5 space-y-2.5">
           <ul className="space-y-2.5 text-[14.5px] text-[#37352F] leading-[1.6]">
             {dayObj.paretoBullets.map((b, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="tabular-nums text-xs text-[#9B9A97] mt-1 shrink-0">
+                <span className="font-serif text-[18px] leading-snug text-azul shrink-0">
                   0{i + 1}
                 </span>
                 <span>{b}</span>
@@ -207,7 +200,7 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
           </ul>
         </div>
 
-        <div className="border-l-2 border-[#37352F] pl-4 py-0.5 text-[14px] text-[#5D5B54]">
+        <div className="border-l-2 border-azul pl-4 py-0.5 text-[14px] text-[#5D5B54]">
           <strong className="font-semibold text-[#1A1A1A]">Puente desde el español: </strong>
           {dayObj.spanishLeverageNote}
         </div>
@@ -216,11 +209,11 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
       <hr className="border-[#E9E9E7]" />
 
       {/* Section 2: Phrases Document List */}
-      <section className="space-y-2">
+      <section id="frases" tabIndex={-1} className="scroll-mt-20 space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-3 pb-2">
           <div className="space-y-0.5">
             <h2 className="doc-h2 text-[24px]">
-              2. {dayObj.kind === 'review' ? 'Frases clave para repasar' : 'Frases de hoy'} (
+              <span className="text-azul">2. </span>{dayObj.kind === 'review' ? 'Frases clave para repasar' : 'Frases de hoy'} (
               {dayObj.phrases.length})
             </h2>
             <p className="text-xs text-[#9B9A97]">
@@ -381,9 +374,9 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
       </section>
 
       {/* Section 3: Active Check */}
-      <section className="space-y-5">
+      <section id="prueba" tabIndex={-1} className="scroll-mt-20 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="doc-h2 text-[24px]">3. Comprobación rápida</h2>
+          <h2 className="doc-h2 text-[27px]"><span className="text-azul">3. </span>Comprobación rápida</h2>
           {answeredCount > 0 && (
             <div className="flex items-center gap-3">
               <span className="tabular-nums text-xs text-[#6F6E69]">

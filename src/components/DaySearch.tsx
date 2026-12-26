@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { courseData } from '../data/curriculum';
 import type { LessonProgressDoc } from '../data/types';
@@ -42,15 +43,18 @@ export function DaySearch({ onSelectDay }: { onSelectDay: (day: number) => void 
       event.preventDefault();
       if (matches.length) jump(matches[0].day.day);
     }}>
-      <input
-        type="search"
-        aria-label="Buscar día o tema en todo el curso"
-        placeholder="Buscar día o tema · 24, bica, Aveiro…"
-        className="w-full rounded-[6px] border border-[#E9E9E7] px-3 py-2 text-sm focus:outline-[#37352F]"
-        value={query}
-        onChange={event => setQuery(event.target.value)}
-        onKeyDown={event => { if (event.key === 'Escape') setQuery(''); }}
-      />
+      <div className="relative">
+        <Search aria-hidden="true" className="absolute top-1/2 -translate-y-1/2 left-3 h-4 w-4 text-[#787774] pointer-events-none" />
+        <input
+          type="search"
+          aria-label="Buscar día o tema en todo el curso"
+          placeholder="Buscar día o tema…"
+          className="w-full rounded-[6px] border border-[#E9E9E7] pl-9 pr-3 py-2 text-base focus:outline-[#37352F]"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Escape') setQuery(''); }}
+        />
+      </div>
       <p role="status" className="text-xs text-[#6F6E69] empty:hidden mt-2">
         {term && (matches.length
           ? `${matches.length} ${matches.length === 1 ? 'resultado' : 'resultados'} en el curso`
