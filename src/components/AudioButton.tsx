@@ -98,7 +98,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
               ? 'Detener audio lento'
               : 'Reproducir más lento manteniendo el tono natural'
           }
-          className={`inline-flex items-center gap-1 rounded-[6px] border font-mono font-medium transition cursor-pointer ${
+          className={`inline-flex items-center gap-1 rounded-[6px] border tabular-nums font-medium transition cursor-pointer ${
             compact ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1.5 text-xs'
           } ${
             isPlayingSlow

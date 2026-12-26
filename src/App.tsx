@@ -181,7 +181,7 @@ const AppShell: React.FC = () => {
                 type="button"
                 onClick={() => toggleSidebarWeek(wk.week)}
                 aria-expanded={isOpen}
-                className={`w-full flex items-center justify-between gap-1.5 rounded-[5px] px-2 py-1.5 text-[13px] text-left transition cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-1.5 rounded-[5px] px-2 py-1.5 text-[14px] text-left transition cursor-pointer ${
                   containsActiveDay
                     ? 'text-[#1A1A1A] font-medium bg-[#EFEFED]/70'
                     : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
@@ -193,12 +193,12 @@ const AppShell: React.FC = () => {
                   ) : (
                     <ChevronRight className="h-3.5 w-3.5 text-[#9B9A97] shrink-0" />
                   )}
-                  <span className="truncate">
+                  <span className="leading-snug">
                     Sem. {wk.week} · {wk.title}
                   </span>
                 </span>
                 <span
-                  className={`font-mono text-[10.5px] shrink-0 ${
+                  className={`tabular-nums text-[10.5px] shrink-0 ${
                     doneInWeek === daysInWeek.length ? 'text-[#2B6338] font-medium' : 'text-[#9B9A97]'
                   }`}
                 >
@@ -217,17 +217,17 @@ const AppShell: React.FC = () => {
                         type="button"
                         aria-current={isActive ? 'page' : undefined}
                         onClick={() => selectDay(d.day)}
-                        className={`w-full flex items-center justify-between gap-1.5 rounded-[5px] px-2 py-1 text-[12.5px] text-left transition cursor-pointer ${
+                        className={`w-full flex items-center justify-between gap-1.5 rounded-[5px] px-2 py-1 text-[14px] text-left transition cursor-pointer ${
                           isActive
                             ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
                             : 'text-[#6F6E69] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
                         }`}
                       >
                         <span className="flex items-center gap-1.5 min-w-0">
-                          <span className="font-mono text-[11px] text-[#9B9A97] w-5 shrink-0">
+                          <span className="tabular-nums text-[11px] text-[#9B9A97] w-5 shrink-0">
                             {d.day}.
                           </span>
-                          <span className="truncate">{d.shortTitle}</span>
+                          <span className="leading-snug">{d.shortTitle}</span>
                         </span>
                         {isDone && (
                           <Check
@@ -262,14 +262,9 @@ const AppShell: React.FC = () => {
         <button
           type="button"
           onClick={() => selectTool('roadmap')}
-          className="flex items-center gap-2.5 text-left cursor-pointer"
+          className="wordmark text-[clamp(24px,8.5vw,30px)] cursor-pointer"
         >
-          <span className="h-6 w-6 rounded-[4px] bg-[#1A1A1A] text-white font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
-            PT
-          </span>
-          <span className="text-[14px] font-semibold text-[#1A1A1A] tracking-[-0.01em]">
-            Bica &amp; Conversa
-          </span>
+          Bica &amp; Conversa
         </button>
 
         <button
@@ -287,7 +282,7 @@ const AppShell: React.FC = () => {
       <div className="px-4 pt-3 pb-2 space-y-1.5">
         <div className="flex items-center justify-between text-[11.5px] text-[#787774]">
           <span>Ruta de 2 meses</span>
-          <span className="font-mono text-[#37352F]">
+          <span className="tabular-nums text-[#37352F]">
             {completedDaysCount}/{TOTAL_DAYS}
           </span>
         </div>
@@ -307,7 +302,7 @@ const AppShell: React.FC = () => {
             type="button"
             aria-current={activeTab === 'roadmap' ? 'page' : undefined}
             onClick={() => selectTool('roadmap')}
-            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[13.5px] text-left transition cursor-pointer ${
+            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'roadmap'
                 ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
@@ -342,7 +337,7 @@ const AppShell: React.FC = () => {
             type="button"
             aria-current={activeTab === 'pronunciation' ? 'page' : undefined}
             onClick={() => selectTool('pronunciation')}
-            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[13.5px] text-left transition cursor-pointer ${
+            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'pronunciation'
                 ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
@@ -356,7 +351,7 @@ const AppShell: React.FC = () => {
             type="button"
             aria-current={activeTab === 'dialogues' ? 'page' : undefined}
             onClick={() => selectTool('dialogues')}
-            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[13.5px] text-left transition cursor-pointer ${
+            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'dialogues'
                 ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
@@ -370,7 +365,7 @@ const AppShell: React.FC = () => {
             type="button"
             aria-current={activeTab === 'arsenal' ? 'page' : undefined}
             onClick={() => selectTool('arsenal')}
-            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[13.5px] text-left transition cursor-pointer ${
+            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'arsenal'
                 ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
@@ -384,7 +379,7 @@ const AppShell: React.FC = () => {
             type="button"
             aria-current={activeTab === 'phrasebook' ? 'page' : undefined}
             onClick={() => selectTool('phrasebook')}
-            className={`w-full flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-[13.5px] text-left transition cursor-pointer ${
+            className={`w-full flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               activeTab === 'phrasebook'
                 ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
@@ -395,7 +390,7 @@ const AppShell: React.FC = () => {
               <span className="truncate">Mi cuaderno de frases</span>
             </span>
             {savedPhrases.length > 0 && (
-              <span className="font-mono text-[11px] text-[#787774]">
+              <span className="tabular-nums text-[11px] text-[#787774]">
                 {savedPhrases.length}
               </span>
             )}
@@ -404,7 +399,7 @@ const AppShell: React.FC = () => {
           <button
             type="button"
             onClick={openWiktionarySearch}
-            className={`w-full flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-[13.5px] text-left transition cursor-pointer ${
+            className={`w-full flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
               wiktionaryOpen
                 ? 'bg-[#EFEFED] text-[#1A1A1A] font-medium'
                 : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
@@ -447,7 +442,7 @@ const AppShell: React.FC = () => {
             className="w-full btn-secondary inline-flex items-center justify-center gap-2 px-3 py-1.5 text-[13px] cursor-pointer disabled:opacity-50"
           >
             <LogIn className="h-3.5 w-3.5" />
-            <span>{authBusy ? 'Conectando...' : 'Sign in with Google'}</span>
+            <span>{authBusy ? 'Conectando...' : 'Entrar con Google'}</span>
           </button>
         )}
       </div>
@@ -487,7 +482,7 @@ const AppShell: React.FC = () => {
         {/* Main Document Pane */}
         <div className="flex-1 min-w-0 flex flex-col">
           {/* Minimal Sticky Breadcrumb Top Bar */}
-          <header className="sticky top-0 z-20 h-[45px] bg-white/90 backdrop-blur-xs border-b border-[#E9E9E7] px-4 sm:px-6 flex items-center justify-between gap-3">
+          <header className="sticky top-0 z-20 min-h-[52px] bg-white border-b border-[#E9E9E7] px-4 sm:px-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
@@ -500,12 +495,12 @@ const AppShell: React.FC = () => {
               <button
                 type="button"
                 onClick={() => selectTool('roadmap')}
-                className="text-[13px] text-[#9B9A97] hover:text-[#1A1A1A] hidden sm:inline cursor-pointer"
+                className="wordmark text-[clamp(19px,6.3vw,25px)] lg:hidden cursor-pointer"
               >
                 Bica &amp; Conversa
               </button>
-              <span className="text-[13px] text-[#D3D1CB] hidden sm:inline">/</span>
-              <span className="text-[13px] font-medium text-[#37352F] truncate">
+              <span className="text-[#D3D1CB] hidden sm:inline lg:hidden">/</span>
+              <span className="hidden sm:inline text-[15px] font-medium text-[#37352F] truncate">
                 {currentBreadcrumb}
               </span>
             </div>
@@ -530,7 +525,7 @@ const AppShell: React.FC = () => {
                   onClick={() => void signIn()}
                   className="lg:hidden btn-secondary px-2.5 py-1 text-xs cursor-pointer"
                 >
-                  Sign in
+                  Entrar
                 </button>
               )}
             </div>

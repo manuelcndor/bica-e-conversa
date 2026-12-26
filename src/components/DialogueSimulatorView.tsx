@@ -149,8 +149,8 @@ export const DialogueSimulatorView: React.FC = () => {
     <article className="space-y-8 pb-16">
       <header className="space-y-4">
         <div className="space-y-2">
-          <h1 className="doc-h1 text-[30px] sm:text-[38px]">Simulador de charlas</h1>
-          <p className="text-[16px] text-[#6F6E69] leading-relaxed">
+          <h1 className="doc-h1">Simulador de charlas</h1>
+          <p className="text-[17px] text-[#6F6E69] leading-relaxed">
             Escenarios interactivos con Don Silvino (Aveiro) y la señora (Tondela) en Lisboa.
             Escucha cada intervención y elige la respuesta más natural en PT-PT.
           </p>
@@ -174,16 +174,16 @@ export const DialogueSimulatorView: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#9B9A97]">
-                  <span className="font-mono">
+                  <span className="tabular-nums">
                     0{idx + 1} · {sc.difficulty}
                   </span>
                   {best !== null && (
-                    <span className="font-mono text-[#2B6338] font-medium">
+                    <span className="tabular-nums text-[#2B6338] font-medium">
                       Mejor: {best}%
                     </span>
                   )}
                 </div>
-                <p className="text-[14px] font-semibold text-[#1A1A1A] mt-0.5">
+                <p className="doc-h2 text-[18px] mt-1">
                   {sc.title}
                 </p>
                 <p className="text-xs text-[#787774] mt-0.5">{sc.regionTag}</p>
@@ -241,7 +241,7 @@ export const DialogueSimulatorView: React.FC = () => {
                   }`}
                 />
               ))}
-              <span className="font-mono text-xs text-[#9B9A97] ml-1">
+              <span className="tabular-nums text-xs text-[#9B9A97] ml-1">
                 {turnIndex + 1}/{totalTurns}
               </span>
             </div>
@@ -250,7 +250,7 @@ export const DialogueSimulatorView: React.FC = () => {
             <div className="callout-block p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#1A1A1A] text-white font-mono text-xs font-medium">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#1A1A1A] text-white tabular-nums text-xs font-medium">
                     {currentTurn.speakerVoice === 'duarte' ? 'DS' : 'DT'}
                   </span>
                   <div className="text-[13px]">
@@ -288,7 +288,7 @@ export const DialogueSimulatorView: React.FC = () => {
                 </div>
               </div>
 
-              <p className="text-[19px] font-semibold text-[#1A1A1A] leading-snug">
+              <p className="phrase">
                 “<PortugueseText text={currentTurn.linePt} />”
               </p>
 
@@ -343,8 +343,8 @@ export const DialogueSimulatorView: React.FC = () => {
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                       <div className="flex-1 min-w-0 space-y-1">
-                        <p className="text-[15.5px] font-medium text-[#1A1A1A] leading-snug">
-                          <span className="font-mono text-xs text-[#9B9A97] mr-2">
+                        <p className="phrase phrase-compact">
+                          <span className="tabular-nums text-xs text-[#9B9A97] mr-2">
                             {cIdx + 1}.
                           </span>
                           <PortugueseText text={ch.ptPt} />
@@ -431,7 +431,7 @@ export const DialogueSimulatorView: React.FC = () => {
         ) : (
           <div className="callout-block p-6 space-y-4">
             <div className="space-y-1">
-              <p className="font-mono text-xs text-[#787774]">Resultado de la charla</p>
+              <p className="tabular-nums text-xs text-[#787774]">Resultado de la charla</p>
               <h3 className="doc-h2 text-[24px]">{computedScore}%</h3>
               <p className="text-[14.5px] text-[#5D5B54]">
                 {perfectTurns} de {totalTurns} respuestas con naturalidad portuguesa en “

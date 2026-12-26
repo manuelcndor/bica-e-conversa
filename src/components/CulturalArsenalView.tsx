@@ -50,10 +50,10 @@ export const CulturalArsenalView: React.FC = () => {
     <article className="space-y-7 pb-16">
       <header className="space-y-4">
         <div className="space-y-2">
-          <h1 className="doc-h1 text-[30px] sm:text-[38px]">
+          <h1 className="doc-h1">
             Guía cultural y modismos
           </h1>
-          <p className="text-[16px] text-[#6F6E69] leading-relaxed">
+          <p className="text-[17px] text-[#6F6E69] leading-relaxed">
             Referencias de Tondela (Beira Alta), Aveiro y Lisboa, junto a modismos locales y falsos
             amigos del español.
           </p>
@@ -83,7 +83,7 @@ export const CulturalArsenalView: React.FC = () => {
                 </button>
               )}
             </div>
-            <span className="font-mono text-xs text-[#9B9A97]">
+            <span className="tabular-nums text-xs text-[#9B9A97]">
               {filtered.length} de {courseData.culturalGems.length}
             </span>
           </div>
@@ -91,7 +91,7 @@ export const CulturalArsenalView: React.FC = () => {
           <div
             role="tablist"
             aria-label="Categorías culturales"
-            className="flex items-center gap-5 overflow-x-auto border-b border-[#E9E9E7]"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#E9E9E7]"
           >
             {CATEGORIES.map((cat) => {
               const active = selectedCat === cat;
@@ -122,7 +122,7 @@ export const CulturalArsenalView: React.FC = () => {
           const isSaved = savedKeys.has(gem.id);
           return (
             <section key={gem.id} className="py-6 space-y-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-1 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
@@ -138,16 +138,16 @@ export const CulturalArsenalView: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <h2 className="text-[14px] font-semibold text-[#6F6E69] pt-0.5">
+                  <h2 className="doc-h2 text-[19px] pt-1">
                     {gem.title}
                   </h2>
-                  <p className="text-[18px] font-semibold text-[#1A1A1A] leading-snug">
+                  <p className="phrase">
                     <PortugueseText text={gem.ptPt} />
                   </p>
-                  <p className="text-[14.5px] text-[#5D5B54]">{gem.esMeaning}</p>
+                  <p className="text-[16px] text-[#5D5B54]">{gem.esMeaning}</p>
                   <div className="pt-0.5 flex flex-wrap items-baseline gap-x-3 text-[13px]">
                     <span className="font-medium text-[#1D5A8A]">{gem.spanishCue}</span>
-                    <span className="font-mono text-[12px] text-[#9B9A97]">{gem.ipa}</span>
+                    <span className="text-sm text-[#6F6E69] break-words">{gem.ipa}</span>
                   </div>
                 </div>
 
@@ -186,7 +186,7 @@ export const CulturalArsenalView: React.FC = () => {
 
               <div className="callout-block px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <p className="text-[14px] font-medium text-[#1A1A1A]">
+                  <p className="phrase phrase-compact">
                     “<PortugueseText text={gem.examplePt} />”
                   </p>
                   <p className="text-[13px] text-[#6F6E69]">{gem.exampleEs}</p>
