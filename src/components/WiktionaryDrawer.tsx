@@ -495,7 +495,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
           <div className="space-y-1.5 pl-2.5 border-l-2 border-[#E9E9E7] mt-1.5">
             {def.examples.map((ex, exIdx) => (
               <div key={exIdx} className="text-[13px] leading-snug">
-                <p className="italic text-[#37352F]">
+                <p className="phrase phrase-compact">
                   <PortugueseText text={ex.pt} onWordClick={navigateInternal} />
                 </p>
                 {ex.translation && <p className="text-[#6F6E69] mt-0.5">{ex.translation}</p>}
@@ -524,7 +524,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
       >
         <div className="min-w-0 flex items-center gap-2">
           <span
-            className={`shrink-0 rounded-[4px] px-1.5 py-0.5 font-mono text-[10.5px] font-medium ${
+            className={`shrink-0 rounded-[4px] px-1.5 py-0.5 text-[10.5px] font-medium ${
               clip.variety === 'pt-pt'
                 ? 'bg-[#E7F3F8] text-[#1D5A8A]'
                 : clip.variety === 'pt-br'
@@ -809,7 +809,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
               {/* Word Title + Save to Notebook Action */}
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="doc-h1 text-[26px] break-words">{entry.resolvedWord}</h2>
+                  <h2 className="doc-h2 text-[34px] break-words">{entry.resolvedWord}</h2>
                 </div>
 
                 {lemmas.length > 0 && (
@@ -922,7 +922,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
                               <span className="text-[12px] font-medium text-[#1D5A8A]">
                                 {item.variety === 'pt-pt' ? item.label : 'Portugués'}
                               </span>
-                              <span className="font-mono text-[13.5px] text-[#1A1A1A]">
+                              <span className="text-[15px] text-[#1A1A1A]">
                                 {item.ipa}
                               </span>
                             </div>
@@ -954,7 +954,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
                                   )}
                                   <span>Variante de Brasil (comparación)</span>
                                 </span>
-                                <span className="font-mono text-[11px] text-[#9B9A97]">
+                                <span className="text-[11px] text-[#9B9A97]">
                                   {brIpas.length > 0 ? brIpas[0].ipa : `${brAudios.length} audio`}
                                 </span>
                               </button>
@@ -971,7 +971,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
                                           <span className="text-[12px] text-[#2B6338]">
                                             {item.label}
                                           </span>
-                                          <span className="font-mono text-[13px] text-[#37352F]">
+                                          <span className="text-[13px] text-[#37352F]">
                                             {item.ipa}
                                           </span>
                                         </div>
@@ -994,7 +994,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
                                       className="flex flex-wrap items-baseline justify-between gap-2"
                                     >
                                       <span className="text-[12px] text-[#2B6338]">{item.label}</span>
-                                      <span className="font-mono text-[13px] text-[#1A1A1A]">
+                                      <span className="text-[13px] text-[#1A1A1A]">
                                         {item.ipa}
                                       </span>
                                     </div>
@@ -1027,7 +1027,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
                               </span>
                             </h3>
                             {pos.etymologyLabel && pos.etymologyLabel !== 'Etymology' && (
-                              <span className="text-[11px] font-mono text-[#9B9A97]">
+                              <span className="text-[11px] text-[#9B9A97]">
                                 {pos.etymologyLabel}
                               </span>
                             )}
@@ -1159,7 +1159,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
                   onPlayCapture={handleFullHtmlPlayCapture}
                   className={[
                     'text-[13.5px] leading-[1.6] text-[#37352F] space-y-3 break-words',
-                    '[&_h3]:text-[15px] [&_h3]:font-semibold [&_h3]:text-[#1A1A1A] [&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:pt-3 [&_h3]:border-t [&_h3]:border-[#E9E9E7]',
+                    '[&_h3]:font-serif [&_h4]:font-serif [&_h5]:font-serif [&_h3]:text-[19px] [&_h3]:font-semibold [&_h3]:text-[#1A1A1A] [&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:pt-3 [&_h3]:border-t [&_h3]:border-[#E9E9E7]',
                     '[&_h4]:text-[13.5px] [&_h4]:font-semibold [&_h4]:text-[#1A1A1A] [&_h4]:mt-3 [&_h4]:mb-1',
                     '[&_h5]:text-[12.5px] [&_h5]:font-semibold [&_h5]:text-[#6F6E69] [&_h5]:mt-2.5 [&_h5]:mb-1',
                     '[&_p]:my-1.5',
@@ -1187,7 +1187,7 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
         {/* Subtle Attribution Footer */}
         <div className="shrink-0 border-t border-[#E9E9E7] bg-[#F7F6F3] px-4 py-2 flex items-center justify-between text-[11px] text-[#9B9A97]">
           <span>Fuente: English Wiktionary (CC BY-SA 4.0)</span>
-          <span className="font-mono">Esc para cerrar</span>
+          <span>Esc para cerrar</span>
         </div>
       </aside>
     </div>

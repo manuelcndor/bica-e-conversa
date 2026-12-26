@@ -164,8 +164,8 @@ export const PhrasebookView: React.FC = () => {
     <article className="space-y-8 pb-16">
       <header className="space-y-4">
         <div className="space-y-2">
-          <h1 className="doc-h1 text-[30px] sm:text-[38px]">Mi cuaderno de frases</h1>
-          <p className="text-[16px] text-[#6F6E69] leading-relaxed">
+          <h1 className="doc-h1">Mi cuaderno de frases</h1>
+          <p className="text-[17px] text-[#6F6E69] leading-relaxed">
             Frases guardadas para repasar antes de ver a tus amigos, tarjetas activas y registro de
             simulaciones.
           </p>
@@ -277,7 +277,7 @@ export const PhrasebookView: React.FC = () => {
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B9A97]">
                 <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-[#37352F]">
+                  <span className="tabular-nums text-[#37352F]">
                     {cardIndex + 1} / {flashcardDeck.length}
                   </span>
                   <span>{activeCard.category}</span>
@@ -322,11 +322,11 @@ export const PhrasebookView: React.FC = () => {
                         ? 'Português de Portugal — clic o Espacio para ver en español'
                         : 'Português de Portugal'}
                     </span>
-                    <p className="text-[23px] font-semibold text-[#1A1A1A] leading-snug">
+                    <p className="phrase">
                       <PortugueseText text={activeCard.ptPt} />
                     </p>
                     {activeCard.pronunciationTip && (
-                      <p className="font-mono text-xs text-[#6F6E69]">
+                      <p className="text-sm text-[#6F6E69]">
                         {activeCard.pronunciationTip}
                       </p>
                     )}
@@ -582,12 +582,12 @@ export const PhrasebookView: React.FC = () => {
                           {p.mastery === 'mastered' ? 'Dominada' : 'En repaso'}
                         </span>
                       </div>
-                      <p className="text-[16.5px] font-semibold text-[#1A1A1A]">
+                      <p className="phrase phrase-compact">
                         <PortugueseText text={p.ptPt} />
                       </p>
                       <p className="text-[14px] text-[#5D5B54]">{p.esMeaning}</p>
                       {p.pronunciationTip && (
-                        <p className="font-mono text-[12px] text-[#787774]">
+                        <p className="text-sm text-[#6F6E69]">
                           {p.pronunciationTip}
                         </p>
                       )}
@@ -633,7 +633,7 @@ export const PhrasebookView: React.FC = () => {
 
           {dialogueAttempts.length > 0 && (
             <section className="space-y-3">
-              <h2 className="doc-h2 text-[17px]">Historial de charlas</h2>
+              <h2 className="doc-h2 text-[21px]">Historial de charlas</h2>
               <div className="divide-y divide-[#E9E9E7] border-y border-[#E9E9E7]">
                 {dialogueAttempts.slice(0, 8).map((a) => (
                   <div
@@ -646,7 +646,7 @@ export const PhrasebookView: React.FC = () => {
                         {a.perfectTurns}/{a.totalTurns} nativo
                       </span>
                     </div>
-                    <span className="font-mono text-xs font-medium text-[#1A1A1A]">
+                    <span className="tabular-nums text-xs font-medium text-[#1A1A1A]">
                       {a.score}%
                     </span>
                   </div>

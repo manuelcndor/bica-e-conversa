@@ -257,7 +257,7 @@ export const ShadowingRecorder: React.FC<ShadowingRecorderProps> = ({
       {recording && (
         <div className="mt-2.5 flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#9F2F2D] animate-pulse" />
-          <span className="font-mono text-[11px] text-[#9F2F2D]">REC {formattedTime}</span>
+          <span className="tabular-nums text-[11px] text-[#9F2F2D]">REC {formattedTime}</span>
           <div className="h-1.5 flex-1 rounded-xs bg-[#E3E2DF] overflow-hidden">
             <div
               className="h-full bg-[#9F2F2D] transition-all duration-75"

@@ -138,16 +138,16 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
               Mes {dayObj.month} · Semana {dayObj.week}: {dayObj.weekTitle}
             </span>
           </button>
-          <span className="font-mono">
+          <span className="tabular-nums">
             Día {dayObj.day} de {TOTAL_DAYS}
           </span>
         </div>
 
         <div className="space-y-2">
-          <h1 className="doc-h1 text-[28px] sm:text-[36px]">
+          <h1 className="doc-h1">
             Día {dayObj.day}. {dayObj.title}
           </h1>
-          <p className="text-[16px] text-[#6F6E69] leading-relaxed">{dayObj.subtitle}</p>
+          <p className="text-[17px] text-[#6F6E69] leading-relaxed">{dayObj.subtitle}</p>
         </div>
 
         <DaySearch onSelectDay={onSelectDay} />
@@ -191,14 +191,14 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
 
       {/* Section 1: Pareto Callout Block */}
       <section className="space-y-4">
-        <h2 className="doc-h2 text-[20px]">1. {dayObj.paretoRuleTitle}</h2>
+        <h2 className="doc-h2 text-[24px]">1. {dayObj.paretoRuleTitle}</h2>
         <p className="text-[15px] text-[#37352F] leading-[1.68]">{dayObj.paretoRuleSummary}</p>
 
         <div className="callout-block p-5 space-y-2.5">
           <ul className="space-y-2.5 text-[14.5px] text-[#37352F] leading-[1.6]">
             {dayObj.paretoBullets.map((b, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="font-mono text-xs text-[#9B9A97] mt-1 shrink-0">
+                <span className="tabular-nums text-xs text-[#9B9A97] mt-1 shrink-0">
                   0{i + 1}
                 </span>
                 <span>{b}</span>
@@ -219,7 +219,7 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
       <section className="space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-3 pb-2">
           <div className="space-y-0.5">
-            <h2 className="doc-h2 text-[20px]">
+            <h2 className="doc-h2 text-[24px]">
               2. {dayObj.kind === 'review' ? 'Frases clave para repasar' : 'Frases de hoy'} (
               {dayObj.phrases.length})
             </h2>
@@ -257,7 +257,7 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
 
             return (
               <div key={ph.id} className="py-5 space-y-2.5">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="flex flex-col gap-3">
                   <div className="space-y-1 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
@@ -270,12 +270,12 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
                       </span>
                     </div>
 
-                    <p className="text-[18px] font-semibold text-[#1A1A1A] leading-snug pt-0.5">
+                    <p className="phrase pt-1">
                       <PortugueseText text={ph.ptPt} />
                     </p>
 
                     {isSpanishVisible ? (
-                      <p className="text-[14.5px] text-[#5D5B54]">
+                      <p className="text-[16px] text-[#5D5B54]">
                         {ph.esMeaning}
                         {ph.literalEs ? (
                           <span className="text-[#9B9A97] italic"> — lit. “{ph.literalEs}”</span>
@@ -294,11 +294,11 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
 
                     <div className="pt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px]">
                       <span className="font-medium text-[#1D5A8A]">{ph.spanishCue}</span>
-                      <span className="font-mono text-[12px] text-[#9B9A97]">{ph.ipa}</span>
+                      <span className="text-sm text-[#6F6E69] break-words">{ph.ipa}</span>
                     </div>
                   </div>
 
-                  {/* Right Action Cluster */}
+                  {/* Phrase controls */}
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0 pt-0.5">
                     <AudioButton audioId={ph.audioId} compact />
                     <button
@@ -383,10 +383,10 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
       {/* Section 3: Active Check */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="doc-h2 text-[20px]">3. Comprobación rápida</h2>
+          <h2 className="doc-h2 text-[24px]">3. Comprobación rápida</h2>
           {answeredCount > 0 && (
             <div className="flex items-center gap-3">
-              <span className="font-mono text-xs text-[#6F6E69]">
+              <span className="tabular-nums text-xs text-[#6F6E69]">
                 {correctCount}/{dayObj.quiz.length} ({currentQuizPct}%)
               </span>
               <button

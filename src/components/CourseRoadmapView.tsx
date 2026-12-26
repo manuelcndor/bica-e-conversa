@@ -83,10 +83,11 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
       {/* Header */}
       <header className="space-y-4">
         <div className="space-y-2">
-          <h1 className="doc-h1 text-[30px] sm:text-[38px]">
-            Plan de 2 meses · Portugués de Portugal
+          <h1 className="doc-h1">
+            <span className="block font-sans text-base leading-normal tracking-normal font-medium text-[#6F6E69] mb-2">Plan de 2 meses</span>
+            Portugués de Portugal
           </h1>
-          <p className="text-[16px] text-[#6F6E69] leading-relaxed">
+          <p className="text-[17px] text-[#6F6E69] leading-relaxed">
             60 micro-sesiones de 10 a 15 minutos distribuidas en 8 semanas: ritmo sostenible desde
             el español y PT-BR hacia cenas y cafés reales en Lisboa con Don Silvino y la señora.
           </p>
@@ -98,19 +99,19 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
         <dl className="grid grid-cols-2 sm:grid-cols-4 gap-y-3 gap-x-6 border-y border-[#E9E9E7] py-3.5 text-[13px]">
           <div>
             <dt className="text-[#9B9A97] text-[11.5px]">Progreso total</dt>
-            <dd className="font-mono font-semibold text-[#1A1A1A] mt-0.5">
+            <dd className="tabular-nums font-semibold text-[#1A1A1A] mt-0.5">
               {completedDays}/{TOTAL_DAYS} días ({pct}%)
             </dd>
           </div>
           <div>
             <dt className="text-[#9B9A97] text-[11.5px]">Mes 1 · Base PT-PT</dt>
-            <dd className="font-mono font-medium text-[#37352F] mt-0.5">
+            <dd className="tabular-nums font-medium text-[#37352F] mt-0.5">
               {month1Done}/30 días
             </dd>
           </div>
           <div>
             <dt className="text-[#9B9A97] text-[11.5px]">Mes 2 · Cultura y fluidez</dt>
-            <dd className="font-mono font-medium text-[#37352F] mt-0.5">
+            <dd className="tabular-nums font-medium text-[#37352F] mt-0.5">
               {month2Done}/30 días
             </dd>
           </div>
@@ -131,7 +132,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
               ? 'Curso completado'
               : `Siguiente sesión recomendada · Mes ${nextDayObj.month}, Semana ${nextDayObj.week}`}
           </p>
-          <p className="text-[17px] font-semibold text-[#1A1A1A]">
+          <p className="doc-h2 text-[22px]">
             Día {nextDayObj.day}. {nextDayObj.title}
           </p>
           <p className="text-[13.5px] text-[#6F6E69]">
@@ -152,7 +153,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
       {/* Filters + Expand/Collapse controls */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9E9E7]">
-          <div className="flex items-center gap-5 overflow-x-auto" role="tablist" aria-label="Filtrar ruta">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2" role="tablist" aria-label="Filtrar ruta">
             {(
               [
                 ['all', 'Todo (60 días)'],
@@ -239,7 +240,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11.5px] text-[#9B9A97]">
+                        <span className="tabular-nums text-[11.5px] text-[#9B9A97]">
                           Mes {wk.month} · Semana {wk.week} (Días {wk.startDay}–{wk.endDay})
                           {' · '}{remainingMinutes(wk.week, progressByDay)} min pendientes
                         </span>
@@ -250,14 +251,14 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                           </span>
                         )}
                       </div>
-                      <h2 className="doc-h2 text-[17px] mt-0.5 group-hover:text-[#2383E2] transition">
+                      <h2 className="doc-h2 text-[21px] mt-0.5 group-hover:text-[#2383E2] transition">
                         {wk.title}
                       </h2>
                       <p className="text-[13px] text-[#787774] mt-0.5">{wk.focus}</p>
                     </div>
                   </div>
 
-                  <span className="font-mono text-xs text-[#6F6E69] shrink-0 pt-1">
+                  <span className="tabular-nums text-xs text-[#6F6E69] shrink-0 pt-1">
                     {weekDoneCount}/{allWeekDays.length}
                   </span>
                 </button>
@@ -289,10 +290,10 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
 
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-mono text-xs text-[#9B9A97]">
+                                <span className="tabular-nums text-xs text-[#9B9A97]">
                                   Día {d.day}
                                 </span>
-                                <span className="text-[14px] font-medium text-[#1A1A1A] truncate">
+                                <span className="text-[16px] font-semibold text-[#1A1A1A]">
                                   {d.shortTitle}
                                 </span>
                                 {d.kind === 'review' && (
@@ -312,7 +313,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                             </div>
                           </div>
 
-                          <span className="font-mono text-[11.5px] text-[#9B9A97] shrink-0">
+                          <span className="tabular-nums text-[11.5px] text-[#9B9A97] shrink-0">
                             {d.durationMin}m
                           </span>
                         </button>
@@ -336,7 +337,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
             className="text-left rounded-[6px] border border-[#E9E9E7] p-3.5 hover:bg-[#F7F6F3] transition cursor-pointer"
           >
             <p className="text-[13.5px] font-semibold text-[#1A1A1A]">
-              Laboratorio PT-BR → PT-PT
+              Laboratorio <span className="whitespace-nowrap">PT-BR → PT-PT</span>
             </p>
             <p className="text-[12.5px] text-[#787774] mt-0.5">
               10 reglas con audio Brasil vs Lisboa y Quiz Ciego de Oído.

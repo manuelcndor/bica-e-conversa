@@ -154,10 +154,10 @@ export const PronunciationLabView: React.FC = () => {
     <article className="space-y-8 pb-16">
       <header className="space-y-4">
         <div className="space-y-2">
-          <h1 className="doc-h1 text-[30px] sm:text-[38px]">
-            Laboratorio PT-BR → PT-PT
+          <h1 className="doc-h1">
+            Laboratorio <span className="whitespace-nowrap">PT-BR → PT-PT</span>
           </h1>
-          <p className="text-[16px] text-[#6F6E69] leading-relaxed">
+          <p className="text-[17px] text-[#6F6E69] leading-relaxed">
             Escucha el contraste real entre voces de Brasil y Lisboa, identifica qué vocales se reducen
             y graba tu propia voz para ajustar el acento.
           </p>
@@ -253,7 +253,7 @@ export const PronunciationLabView: React.FC = () => {
 
                   {/* Highlighted Sentence */}
                   <div className="space-y-1">
-                    <p className="text-[20px] font-medium leading-relaxed tracking-[-0.01em]">
+                    <p className="phrase">
                       {pair.highlightedSegments.map((seg, i) => (
                         <span key={i} className={SEGMENT_CLASS[seg.type]}>
                           {seg.text}
@@ -274,10 +274,10 @@ export const PronunciationLabView: React.FC = () => {
                         </span>
                         <span className="text-[#9B9A97]">António</span>
                       </div>
-                      <p className="text-[14.5px] text-[#37352F]">
+                      <p className="phrase phrase-compact">
                         <PortugueseText text={pair.ptBrText} />
                       </p>
-                      <p className="font-mono text-[11.5px] text-[#9B9A97]">
+                      <p className="text-sm text-[#6F6E69] break-words">
                         {pair.ipaPtBr}
                       </p>
                       <AudioButton
@@ -298,10 +298,10 @@ export const PronunciationLabView: React.FC = () => {
                           {pair.speaker === 'duarte' ? 'Duarte' : 'Raquel'}
                         </span>
                       </div>
-                      <p className="text-[14.5px] font-medium text-[#1A1A1A]">
+                      <p className="phrase phrase-compact">
                         <PortugueseText text={pair.ptPtText} />
                       </p>
-                      <p className="font-mono text-[11.5px] text-[#9B9A97]">
+                      <p className="text-sm text-[#6F6E69] break-words">
                         {pair.ipaPtPt}
                       </p>
                       <AudioButton
@@ -358,7 +358,7 @@ export const PronunciationLabView: React.FC = () => {
                 : `Pista ${earIdx + 1} de ${earDeck.length}`}
             </span>
             <div className="flex items-center gap-3">
-              <span className="font-mono">
+              <span className="tabular-nums">
                 Aciertos: {earScore.hits}/{earScore.total}
                 {accuracyPct !== null ? ` (${accuracyPct}%)` : ''}
               </span>
@@ -377,7 +377,7 @@ export const PronunciationLabView: React.FC = () => {
           {earFinished ? (
             <div className="callout-block p-6 space-y-4">
               <div className="space-y-1">
-                <p className="font-mono text-xs text-[#787774]">Resultado de la ronda</p>
+                <p className="text-xs text-[#787774]">Resultado de la ronda</p>
                 <h2 className="doc-h2 text-[24px]">
                   {earScore.hits}/{earDeck.length} ({accuracyPct ?? 0}%)
                 </h2>
@@ -459,7 +459,7 @@ export const PronunciationLabView: React.FC = () => {
                       : 'border-[#E3E2DF] bg-white hover:bg-[#F7F6F3] text-[#1A1A1A]'
                   }`}
                 >
-                  <div className="font-mono text-xs text-[#9B9A97]">PT-PT</div>
+                  <div className="text-xs text-[#9B9A97]">PT-PT</div>
                   <div className="font-semibold text-[15px] mt-0.5">Portugal (Lisboa)</div>
                 </button>
 
@@ -477,7 +477,7 @@ export const PronunciationLabView: React.FC = () => {
                       : 'border-[#E3E2DF] bg-white hover:bg-[#F7F6F3] text-[#1A1A1A]'
                   }`}
                 >
-                  <div className="font-mono text-xs text-[#9B9A97]">PT-BR</div>
+                  <div className="text-xs text-[#9B9A97]">PT-BR</div>
                   <div className="font-semibold text-[15px] mt-0.5">Brasil</div>
                 </button>
               </div>
@@ -492,7 +492,7 @@ export const PronunciationLabView: React.FC = () => {
                       : 'Portugués de Brasil'}
                     .
                   </p>
-                  <p className="text-[15px] text-[#37352F]">
+                  <p className="phrase phrase-compact">
                     “<PortugueseText text={currentEar.text} />”
                   </p>
                   <p className="text-xs text-[#787774]">{currentEar.ruleTag}</p>
