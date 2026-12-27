@@ -14,6 +14,7 @@ import {
   Mic,
   PlayCircle,
   Search,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { CourseProvider, useCourse } from './context/CourseContext';
@@ -130,13 +131,15 @@ const AppShell: React.FC = () => {
 
   const currentBreadcrumb =
     activeTab === 'roadmap'
-      ? 'Portugués de Portugal'
+      ? 'Cuaderno de Lisboa'
       : activeTab === 'plan'
       ? `Sem. ${activeDayObj.week} · Día ${activeDayObj.day} · ${activeDayObj.shortTitle}`
       : activeTab === 'pronunciation'
       ? 'Laboratorio PT-BR → PT-PT'
       : activeTab === 'dialogues'
-      ? 'Simulador de charlas'
+      ? openTutor
+        ? 'Profesor de portugués'
+        : 'Simulador de charlas'
       : activeTab === 'arsenal'
       ? 'Guía cultural y modismos'
       : 'Mi cuaderno de frases';
@@ -183,15 +186,25 @@ const AppShell: React.FC = () => {
     window.scrollTo({ top: 0 });
   }, [clearProfesorHash]);
 
+  const openTutorDirect = useCallback(() => {
+    stopCurrentAudio();
+    setOpenTutor(true);
+    setActiveTab('dialogues');
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0 });
+  }, []);
+
   const toggleSidebarWeek = (weekNum: number) => {
     setOpenWeeks((prev) => ({ ...prev, [weekNum]: !prev[weekNum] }));
   };
 
+  const progressPct = Math.round((completedDaysCount / TOTAL_DAYS) * 100);
+
   const renderMonthWeeks = (monthNum: 1 | 2) => {
     const monthWeeks = courseData.weeks.filter((w) => w.month === monthNum);
     return (
-      <div className="space-y-0.5">
-        <p className="px-2 pb-1 text-[13px] font-semibold text-[#6F6E69]">
+      <div className="space-y-1">
+        <p className="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-[0.09em] text-[#8A8172]">
           {monthNum === 1 ? 'Mes 1 · Días 1–30' : 'Mes 2 · Días 31–60'}
         </p>
         {monthWeeks.map((wk) => {
@@ -206,25 +219,25 @@ const AppShell: React.FC = () => {
                 type="button"
                 onClick={() => toggleSidebarWeek(wk.week)}
                 aria-expanded={isOpen}
-                className={`w-full flex items-center justify-between gap-1.5 rounded-[5px] px-2 py-1.5 text-[14px] text-left transition cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[13.5px] text-left transition cursor-pointer ${
                   containsActiveDay
-                    ? 'text-[#1A1A1A] font-medium bg-[#EFEFED]/70'
-                    : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
+                    ? 'bg-[#FFFDF8] text-[#16233B] font-semibold shadow-xs border border-[#E2D6BE]'
+                    : 'text-[#4F4B42] hover:bg-[#EAE0CC]/70 hover:text-[#16233B]'
                 }`}
               >
                 <span className="flex items-center gap-1.5 min-w-0">
                   {isOpen ? (
-                    <ChevronDown className="h-3.5 w-3.5 text-[#9B9A97] shrink-0" />
+                    <ChevronDown className="h-3.5 w-3.5 text-[#13468F] shrink-0" />
                   ) : (
-                    <ChevronRight className="h-3.5 w-3.5 text-[#9B9A97] shrink-0" />
+                    <ChevronRight className="h-3.5 w-3.5 text-[#8A8172] shrink-0" />
                   )}
-                  <span className="leading-snug">
+                  <span className="leading-snug truncate">
                     Sem. {wk.week} · {wk.title}
                   </span>
                 </span>
                 <span
-                  className={`tabular-nums text-[10.5px] shrink-0 ${
-                    doneInWeek === daysInWeek.length ? 'text-[#2B6338] font-medium' : 'text-[#9B9A97]'
+                  className={`tabular-nums text-[11px] shrink-0 ${
+                    doneInWeek === daysInWeek.length ? 'text-[#26613E] font-semibold' : 'text-[#8A8172]'
                   }`}
                 >
                   {doneInWeek}/{daysInWeek.length}
@@ -232,7 +245,7 @@ const AppShell: React.FC = () => {
               </button>
 
               {isOpen && (
-                <div className="ml-4 pl-2 border-l border-[#E5E3DF] my-0.5 space-y-0.5">
+                <div className="ml-3.5 pl-2.5 border-l border-[#D8CBB1] my-1 space-y-0.5">
                   {daysInWeek.map((d) => {
                     const isActive = activeTab === 'plan' && selectedDay === d.day;
                     const isDone = Boolean(progressByDay[d.day]?.completed);
@@ -242,21 +255,25 @@ const AppShell: React.FC = () => {
                         type="button"
                         aria-current={isActive ? 'page' : undefined}
                         onClick={() => selectDay(d.day)}
-                        className={`w-full flex items-center justify-between gap-1.5 rounded-[5px] px-2 py-1 text-[14px] text-left transition cursor-pointer ${
+                        className={`w-full flex items-center justify-between gap-1.5 rounded-[7px] px-2 py-1 text-[13.5px] text-left transition cursor-pointer ${
                           isActive
-                            ? 'bg-[#E5EAF3] text-azul font-semibold'
-                            : 'text-[#6F6E69] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
+                            ? 'bg-[#13468F] text-[#FFFDF8] font-semibold shadow-xs'
+                            : 'text-[#5F5A4F] hover:bg-[#FFFDF8]/80 hover:text-[#16233B]'
                         }`}
                       >
                         <span className="flex items-center gap-1.5 min-w-0">
-                          <span className="tabular-nums text-[11px] text-[#9B9A97] w-5 shrink-0">
+                          <span
+                            className={`tabular-nums text-[11px] w-5 shrink-0 ${
+                              isActive ? 'text-[#F6C13B]' : 'text-[#8A8172]'
+                            }`}
+                          >
                             {d.day}.
                           </span>
-                          <span className="leading-snug">{d.shortTitle}</span>
+                          <span className="leading-snug truncate">{d.shortTitle}</span>
                         </span>
                         {isDone && (
                           <Check
-                            className="h-3 w-3 text-[#2B6338] shrink-0"
+                            className={`h-3 w-3 shrink-0 ${isActive ? 'text-[#F6C13B]' : 'text-[#26613E]'}`}
                             aria-label="Completado"
                           />
                         )}
@@ -274,28 +291,43 @@ const AppShell: React.FC = () => {
 
   // Native modal dialogs render above the page, so keep feedback inside the active layer.
   const notification = toast && (
-    <div role="status" aria-live="polite"
-      className="fixed bottom-4 right-4 z-[60] rounded-[6px] bg-[#1A1A1A] text-white px-3.5 py-2 text-[13px] font-medium shadow-md max-w-[calc(100vw-2rem)]">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-4 right-4 z-[60] rounded-[11px] border border-[#E5A317]/40 bg-[#16233B] text-[#FFFDF8] px-4 py-2.5 text-[13.5px] font-medium shadow-lg max-w-[calc(100vw-2rem)]"
+    >
       {toast}
     </div>
   );
 
+  const navItemClass = (active: boolean) =>
+    `w-full flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[14.5px] text-left transition cursor-pointer ${
+      active
+        ? 'bg-[#FFFDF8] text-[#13468F] font-semibold border border-[#D4E1F4] shadow-[0_2px_8px_-4px_rgba(19,70,143,0.28)]'
+        : 'text-[#4F4B42] hover:bg-[#EAE0CC]/75 hover:text-[#16233B]'
+    }`;
+
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#F7F6F3] text-[#37352F] select-none">
-      {/* Workspace Header */}
-      <div className="px-3.5 py-3 flex items-center justify-between border-b border-[#EBEAE6]">
+    <div className="flex flex-col h-full bg-[#F3ECDD] text-[#2B3140] select-none">
+      <div className="azulejo-strip shrink-0" aria-hidden="true" />
+
+      {/* Workspace Brand Header */}
+      <div className="px-4 py-3.5 flex items-center justify-between border-b border-[#E2D6BE]">
         <button
           type="button"
           onClick={() => selectTool('roadmap')}
-          className="wordmark flex items-center gap-2 text-[clamp(21px,7vw,29px)] cursor-pointer"
+          className="wordmark flex items-center gap-2.5 text-[clamp(22px,6.8vw,27px)] cursor-pointer hover:opacity-90 transition"
         >
-          <Azulejo size={28} /> Bica &amp; Conversa
+          <Azulejo size={30} />
+          <span>
+            Bica <span className="text-[#C4532D]">&amp;</span> Conversa
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden rounded-[5px] p-1 text-[#787774] hover:bg-[#EFEFED] cursor-pointer"
+          className="lg:hidden rounded-[8px] p-1.5 text-[#5F5A4F] hover:bg-[#E7DCC7] cursor-pointer"
           data-initial-focus
           aria-label="Cerrar menú"
         >
@@ -303,35 +335,44 @@ const AppShell: React.FC = () => {
         </button>
       </div>
 
-      {/* Progress Micro-strip */}
-      <div className="px-4 pt-3 pb-2 space-y-1.5">
-        <div className="flex items-center justify-between text-[11.5px] text-[#787774]">
-          <span>Ruta de 2 meses</span>
-          <span className="tabular-nums text-[#37352F]">
-            {completedDaysCount}/{TOTAL_DAYS}
-          </span>
-        </div>
-        <div className="h-[3px] w-full bg-[#E5E3DF] overflow-hidden rounded-xs">
-          <div
-            className="h-full bg-azul transition-all"
-            style={{ width: `${Math.round((completedDaysCount / TOTAL_DAYS) * 100)}%` }}
-          />
+      {/* Sunlit Progress Mini-Card */}
+      <div className="px-3 pt-3 pb-2">
+        <div className="rounded-[12px] bg-[#FFFDF8] border border-[#E4D8BF] p-3 space-y-2 shadow-[0_2px_8px_-6px_rgba(22,35,59,0.16)]">
+          <div className="flex items-center justify-between text-[12px]">
+            <span className="font-semibold text-[#16233B]">Ruta de 2 meses</span>
+            <span className="tabular-nums font-bold text-[#13468F]">
+              {completedDaysCount}/{TOTAL_DAYS}
+            </span>
+          </div>
+          <div className="h-2 w-full bg-[#EFE6D4] overflow-hidden rounded-full">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#13468F] via-[#1C5BB3] to-[#E5A317] transition-all duration-300"
+              style={{ width: `${Math.max(progressPct, completedDaysCount > 0 ? 4 : 0)}%` }}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => selectDay(recommendedDay)}
+            className="w-full mt-1 inline-flex items-center justify-between gap-2 rounded-[8px] bg-[#13468F] hover:bg-[#0D346E] text-[#FFFDF8] px-2.5 py-1.5 text-[12.5px] font-semibold transition cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5 min-w-0">
+              <PlayCircle className="h-3.5 w-3.5 text-[#F6C13B] shrink-0" />
+              <span className="truncate">Sesión de hoy · Día {recommendedDay}</span>
+            </span>
+            <ChevronRight className="h-3.5 w-3.5 opacity-80 shrink-0" />
+          </button>
         </div>
       </div>
 
       {/* Scrollable Navigation Tree */}
-      <nav aria-label="Navegación principal" className="flex-1 overflow-y-auto px-2 py-2 space-y-4">
-        {/* Top Quick Links */}
-        <div className="space-y-0.5">
+      <nav aria-label="Navegación principal" className="flex-1 overflow-y-auto px-2.5 py-2 space-y-4">
+        {/* Core Destinations */}
+        <div className="space-y-1">
           <button
             type="button"
             aria-current={activeTab === 'roadmap' ? 'page' : undefined}
             onClick={() => selectTool('roadmap')}
-            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
-              activeTab === 'roadmap'
-                ? 'bg-[#E5EAF3] text-azul font-semibold'
-                : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
-            }`}
+            className={navItemClass(activeTab === 'roadmap')}
           >
             <Calendar className="h-4 w-4 text-azul shrink-0" />
             <span className="truncate">Mapa de 2 meses</span>
@@ -339,44 +380,36 @@ const AppShell: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => selectDay(recommendedDay)}
-            className="w-full flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-[13px] text-left text-[#1D5A8A] hover:bg-[#E7F3F8]/70 font-medium transition cursor-pointer"
+            aria-current={activeTab === 'dialogues' && openTutor ? 'page' : undefined}
+            onClick={openTutorDirect}
+            className={navItemClass(activeTab === 'dialogues' && openTutor)}
           >
-            <span className="flex items-center gap-2 min-w-0">
-              <PlayCircle className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Sesión de hoy · Día {recommendedDay}</span>
-            </span>
+            <Sparkles className="h-4 w-4 text-[#C4532D] shrink-0" />
+            <span className="truncate">Profesor de portugués</span>
           </button>
         </div>
 
         {/* Practice Tools */}
-        <div className="space-y-0.5 pt-1 border-t border-[#EBEAE6]">
-          <p className="px-2 pt-2 pb-1 text-[13px] font-semibold text-[#6F6E69]">
-            Práctica y guía
+        <div className="space-y-1 pt-2 border-t border-[#E2D6BE]">
+          <p className="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-[0.09em] text-[#8A8172]">
+            Práctica y cultura
           </p>
+
           <button
             type="button"
             aria-current={activeTab === 'pronunciation' ? 'page' : undefined}
             onClick={() => selectTool('pronunciation')}
-            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
-              activeTab === 'pronunciation'
-                ? 'bg-[#E5EAF3] text-azul font-semibold'
-                : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
-            }`}
+            className={navItemClass(activeTab === 'pronunciation')}
           >
-            <Mic className="h-4 w-4 text-azul shrink-0" />
+            <Mic className="h-4 w-4 text-[#C4532D] shrink-0" />
             <span className="truncate">Laboratorio PT-BR → PT-PT</span>
           </button>
 
           <button
             type="button"
-            aria-current={activeTab === 'dialogues' ? 'page' : undefined}
+            aria-current={activeTab === 'dialogues' && !openTutor ? 'page' : undefined}
             onClick={() => selectTool('dialogues')}
-            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
-              activeTab === 'dialogues'
-                ? 'bg-[#E5EAF3] text-azul font-semibold'
-                : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
-            }`}
+            className={navItemClass(activeTab === 'dialogues' && !openTutor)}
           >
             <MessageSquare className="h-4 w-4 text-azul shrink-0" />
             <span className="truncate">Simulador de charlas</span>
@@ -386,13 +419,9 @@ const AppShell: React.FC = () => {
             type="button"
             aria-current={activeTab === 'arsenal' ? 'page' : undefined}
             onClick={() => selectTool('arsenal')}
-            className={`w-full flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
-              activeTab === 'arsenal'
-                ? 'bg-[#E5EAF3] text-azul font-semibold'
-                : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
-            }`}
+            className={navItemClass(activeTab === 'arsenal')}
           >
-            <BookOpen className="h-4 w-4 text-azul shrink-0" />
+            <BookOpen className="h-4 w-4 text-[#B87D0B] shrink-0" />
             <span className="truncate">Guía cultural y modismos</span>
           </button>
 
@@ -400,18 +429,14 @@ const AppShell: React.FC = () => {
             type="button"
             aria-current={activeTab === 'phrasebook' ? 'page' : undefined}
             onClick={() => selectTool('phrasebook')}
-            className={`w-full flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
-              activeTab === 'phrasebook'
-                ? 'bg-[#E5EAF3] text-azul font-semibold'
-                : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
-            }`}
+            className={`${navItemClass(activeTab === 'phrasebook')} justify-between`}
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <Bookmark className="h-4 w-4 text-azul shrink-0" />
+              <Bookmark className="h-4 w-4 text-[#26613E] shrink-0" />
               <span className="truncate">Mi cuaderno de frases</span>
             </span>
             {savedPhrases.length > 0 && (
-              <span className="tabular-nums text-[11px] text-[#787774]">
+              <span className="tabular-nums rounded-full bg-[#FEF4D4] px-2 py-0.5 text-[11px] font-semibold text-[#855307]">
                 {savedPhrases.length}
               </span>
             )}
@@ -420,11 +445,7 @@ const AppShell: React.FC = () => {
           <button
             type="button"
             onClick={openWiktionarySearch}
-            className={`w-full flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-[15px] text-left transition cursor-pointer ${
-              wiktionaryOpen
-                ? 'bg-[#E5EAF3] text-azul font-semibold'
-                : 'text-[#5D5B54] hover:bg-[#EFEFED]/70 hover:text-[#1A1A1A]'
-            }`}
+            className={`${navItemClass(wiktionaryOpen)} justify-between`}
           >
             <span className="flex items-center gap-2.5 min-w-0">
               <Search className="h-4 w-4 text-azul shrink-0" />
@@ -435,19 +456,21 @@ const AppShell: React.FC = () => {
         </div>
 
         {/* Collapsible Weeks by Month */}
-        {renderMonthWeeks(1)}
-        {renderMonthWeeks(2)}
+        <div className="space-y-4 pt-2 border-t border-[#E2D6BE]">
+          {renderMonthWeeks(1)}
+          {renderMonthWeeks(2)}
+        </div>
       </nav>
 
       {/* Account Footer */}
-      <div className="p-3 border-t border-[#EBEAE6]">
+      <div className="p-3 border-t border-[#E2D6BE] bg-[#ECE2CE]/60">
         {user ? (
           <div className="flex items-center justify-between gap-2 px-1">
             <div className="min-w-0">
-              <p className="text-[13px] font-medium text-[#1A1A1A] truncate">
+              <p className="text-[13px] font-semibold text-[#16233B] truncate">
                 {user.displayName || user.email}
               </p>
-              <p className="text-[11px] text-[#787774]">Progreso sincronizado</p>
+              <p className="text-[11px] text-[#26613E] font-medium">Progreso sincronizado</p>
             </div>
             <button
               type="button"
@@ -464,9 +487,9 @@ const AppShell: React.FC = () => {
             type="button"
             disabled={authBusy}
             onClick={() => void signIn()}
-            className="w-full btn-secondary inline-flex items-center justify-center gap-2 px-3 py-1.5 text-[13px] cursor-pointer disabled:opacity-50"
+            className="w-full btn-secondary inline-flex items-center justify-center gap-2 px-3 py-2 text-[13px] cursor-pointer disabled:opacity-50"
           >
-            <LogIn className="h-3.5 w-3.5" />
+            <LogIn className="h-3.5 w-3.5 text-azul" />
             <span>{authBusy ? 'Conectando...' : 'Entrar con Google'}</span>
           </button>
         )}
@@ -476,16 +499,16 @@ const AppShell: React.FC = () => {
 
   return (
     <WiktionaryLookupProvider onWordClick={openWiktionaryWord}>
-      <div className="min-h-screen flex bg-white text-[#37352F]">
+      <div className="min-h-screen flex text-[#2B3140]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[6px] focus:bg-[#1A1A1A] focus:px-3 focus:py-1.5 focus:text-xs focus:font-medium focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[8px] focus:bg-[#13468F] focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-white"
         >
           Saltar al contenido
         </a>
 
         {/* Desktop Fixed Sidebar */}
-        <aside className="hidden lg:block w-[264px] shrink-0 border-r border-[#EBEAE6] sticky top-0 h-screen">
+        <aside className="hidden lg:block w-[274px] shrink-0 border-r border-[#E2D6BE] sticky top-0 h-screen">
           {sidebarContent}
         </aside>
 
@@ -493,52 +516,70 @@ const AppShell: React.FC = () => {
         {mobileMenuOpen && (
           <ModalLayer label="Menú de navegación" onClose={() => setMobileMenuOpen(false)}>
             <div
-              className="fixed inset-0 bg-black/25"
+              className="fixed inset-0 bg-[#16233B]/35 backdrop-blur-[2px]"
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />
-            <aside className="relative w-[280px] max-w-[85vw] h-full border-r border-[#EBEAE6] shadow-xl z-10">
+            <aside className="relative w-[286px] max-w-[86vw] h-full border-r border-[#E2D6BE] shadow-2xl z-10">
               {sidebarContent}
             </aside>
             {notification}
           </ModalLayer>
         )}
 
-        {/* Main Document Pane */}
+        {/* Main Sunlit Editorial Pane */}
         <div className="flex-1 min-w-0 flex flex-col">
-          {/* Minimal Sticky Breadcrumb Top Bar */}
-          <header className="sticky top-0 z-20 min-h-[52px] bg-white border-b border-[#E9E9E7] px-4 sm:px-6 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="azulejo-strip lg:hidden shrink-0" aria-hidden="true" />
+
+          {/* Sticky Warm-Glass Header */}
+          <header className="sticky top-0 z-20 min-h-[58px] bg-[#FAF5EB]/90 backdrop-blur-md border-b border-[#E7DECB] px-4 sm:px-7 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden rounded-[5px] p-1.5 text-[#5D5B54] hover:bg-[#EFEFED] cursor-pointer"
+                className="lg:hidden rounded-[8px] p-1.5 text-[#16233B] hover:bg-[#EFE6D4] cursor-pointer"
                 aria-label="Abrir índice"
               >
-                <Menu className="h-4 w-4" />
+                <Menu className="h-5 w-5" />
               </button>
               <button
                 type="button"
                 onClick={() => selectTool('roadmap')}
-                className="wordmark text-[clamp(19px,6.3vw,25px)] lg:hidden cursor-pointer"
+                className="wordmark flex items-center gap-1.5 text-[clamp(19px,5.8vw,24px)] lg:hidden cursor-pointer"
               >
-                Bica &amp; Conversa
+                <Azulejo size={22} />
+                <span>
+                  Bica <span className="text-[#C4532D]">&amp;</span> Conversa
+                </span>
               </button>
-              <span className="text-[#D3D1CB] hidden sm:inline lg:hidden">/</span>
-              <span className="hidden sm:inline text-[15px] font-medium text-[#37352F] truncate">
-                {currentBreadcrumb}
+              <span className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#FFFDF8] border border-[#E4D8BF] px-3 py-1 text-[13px] font-medium text-[#4F4B42] truncate shadow-[0_1px_2px_rgba(22,35,59,0.03)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E5A317] shrink-0" aria-hidden="true" />
+                <span className="truncate">{currentBreadcrumb}</span>
               </span>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
+                onClick={openTutorDirect}
+                className={`hidden md:inline-flex items-center gap-1.5 rounded-[9px] border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  activeTab === 'dialogues' && openTutor
+                    ? 'bg-[#C4532D] border-[#C4532D] text-[#FFFDF8]'
+                    : 'bg-[#FCECE4] border-[#F0C8B8] text-[#9E3D1C] hover:bg-[#F9DFD2]'
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Profesor</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={openWiktionarySearch}
-                className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-xs cursor-pointer"
+                className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs cursor-pointer"
                 title="Buscar cualquier palabra portuguesa en Wiktionary (/ o Ctrl+K)"
                 aria-label="Abrir Diccionario PT de Wiktionary"
               >
-                <Search className="h-3.5 w-3.5 text-[#787774]" />
+                <Search className="h-3.5 w-3.5 text-azul" />
                 <span className="hidden sm:inline">Diccionario</span>
                 <kbd className="kbd-hint hidden md:inline">/</kbd>
               </button>
@@ -548,7 +589,7 @@ const AppShell: React.FC = () => {
                   type="button"
                   disabled={authBusy}
                   onClick={() => void signIn()}
-                  className="lg:hidden btn-secondary px-2.5 py-1 text-xs cursor-pointer"
+                  className="lg:hidden btn-primary px-3 py-1.5 text-xs cursor-pointer"
                 >
                   Entrar
                 </button>
@@ -558,10 +599,10 @@ const AppShell: React.FC = () => {
 
           {/* Auth Notice if Popup Blocked */}
           {authNotice && (
-            <div className="max-w-[780px] w-full mx-auto px-5 sm:px-10 pt-5">
+            <div className="max-w-[880px] w-full mx-auto px-4 sm:px-8 pt-5">
               <div
                 role="alert"
-                className="rounded-[6px] border border-[#E7D39B] bg-[#FBF3DB] px-4 py-3 flex items-center justify-between gap-3 text-[13px] text-[#5C410D]"
+                className="rounded-[12px] border border-[#E5A317]/60 bg-[#FEF4D4] px-4 py-3 flex items-center justify-between gap-3 text-[13.5px] text-[#6B4405] shadow-xs"
               >
                 <div className="space-y-1">
                   <p>{authNotice.message}</p>
@@ -570,7 +611,7 @@ const AppShell: React.FC = () => {
                       href={authNotice.standaloneUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#1A1A1A] underline"
+                      className="inline-flex items-center gap-1 font-semibold text-[#13468F] underline"
                     >
                       <span>Open in Browser to Sign In</span>
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -580,7 +621,7 @@ const AppShell: React.FC = () => {
                 <button
                   type="button"
                   onClick={clearAuthNotice}
-                  className="p-1 rounded-[4px] hover:bg-black/5 cursor-pointer"
+                  className="p-1 rounded-[6px] hover:bg-black/5 cursor-pointer"
                   aria-label="Cerrar aviso"
                 >
                   <X className="h-4 w-4" />
@@ -589,11 +630,11 @@ const AppShell: React.FC = () => {
             </div>
           )}
 
-          {/* Document Reading Area */}
+          {/* Reading & Practice Canvas */}
           <main
             id="main-content"
-            className={`flex-1 w-full mx-auto px-5 sm:px-10 pt-6 sm:pt-10 ${
-              activeTab === 'roadmap' ? 'max-w-[960px]' : 'max-w-[780px]'
+            className={`flex-1 w-full mx-auto px-4 sm:px-8 lg:px-10 pt-6 sm:pt-9 page-enter ${
+              activeTab === 'roadmap' ? 'max-w-[1020px]' : 'max-w-[840px]'
             }`}
           >
             {activeTab === 'roadmap' && (
@@ -623,14 +664,14 @@ const AppShell: React.FC = () => {
                   aria-label="Cargando diccionario"
                   className="fixed inset-0 z-50 flex justify-end"
                 >
-                  <div className="fixed inset-0 bg-black/20" aria-hidden="true" />
-                  <aside className="relative z-10 w-full sm:w-[440px] md:w-[480px] h-[88vh] sm:h-full self-end sm:self-stretch bg-white border-t sm:border-t-0 sm:border-l border-[#E9E9E7] p-6 space-y-4">
-                    <div className="h-5 w-32 rounded-[4px] bg-[#F1F1EF] animate-pulse" />
-                    <div className="h-9 w-full rounded-[6px] bg-[#F7F6F3] animate-pulse" />
+                  <div className="fixed inset-0 bg-[#16233B]/30 backdrop-blur-[2px]" aria-hidden="true" />
+                  <aside className="relative z-10 w-full sm:w-[440px] md:w-[480px] h-[88vh] sm:h-full self-end sm:self-stretch bg-[#FFFDF8] border-t sm:border-t-0 sm:border-l border-[#E4D8BF] p-6 space-y-4">
+                    <div className="h-5 w-32 rounded-[6px] bg-[#EFE6D4] animate-pulse" />
+                    <div className="h-9 w-full rounded-[8px] bg-[#F6EFE1] animate-pulse" />
                     <div className="space-y-2.5 pt-2">
-                      <div className="h-4 w-3/4 rounded-[4px] bg-[#F1F1EF] animate-pulse" />
-                      <div className="h-4 w-1/2 rounded-[4px] bg-[#F1F1EF] animate-pulse" />
-                      <div className="h-20 w-full rounded-[6px] bg-[#F7F6F3] animate-pulse" />
+                      <div className="h-4 w-3/4 rounded-[6px] bg-[#EFE6D4] animate-pulse" />
+                      <div className="h-4 w-1/2 rounded-[6px] bg-[#EFE6D4] animate-pulse" />
+                      <div className="h-20 w-full rounded-[10px] bg-[#F6EFE1] animate-pulse" />
                     </div>
                   </aside>
                 </div>

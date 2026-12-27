@@ -26,47 +26,100 @@
   --font-sans: 'Source Sans 3', system-ui, sans-serif;
   --font-serif: 'Newsreader', Georgia, serif;
   --font-brand: 'Girassol', Georgia, serif;
+  --color-azul: #13468f;
+  --color-azul-deep: #0d336a;
+  --color-azul-soft: #e9f0fa;
+  --color-terracota: #c4532d;
+  --color-terracota-soft: #fcece4;
+  --color-ocra: #e5a317;
+  --color-ocra-soft: #fef4d4;
+  --color-papel: #faf5eb;
+  --color-porcelana: #fffdf8;
+  --color-arena: #f2eadb;
+  --color-tinta: #16233b;
 }
 
 :root {
-  --canvas: #ffffff;
-  --sidebar: #f7f6f3;
-  --surface: #f6f5f4;
-  --surface-hover: #efefed;
-  --hairline: #e9e9e7;
-  --hairline-strong: #d3d1cb;
-  --ink-title: #1a1a1a;
-  --ink-body: #37352f;
-  --ink-secondary: #6f6e69;
-  --ink-muted: #9b9a97;
-  --accent-link: #2383e2;
-  --accent-link-hover: #1a6ec4;
-  --tint-blue-bg: #e7f3f8;
-  --tint-blue-fg: #1d5a8a;
-  --tint-green-bg: #edf3ec;
-  --tint-green-fg: #2b6338;
-  --tint-yellow-bg: #fbf3db;
-  --tint-yellow-fg: #855e14;
-  --tint-red-bg: #fdebeb;
-  --tint-red-fg: #9f2f2d;
+  --canvas: #faf5eb;
+  --sidebar: #f3ecdd;
+  --surface: #fffdf8;
+  --surface-warm: #f6efe1;
+  --surface-hover: #efe6d4;
+  --hairline: #e7decb;
+  --hairline-strong: #d4c6ab;
+  --ink-title: #16233b;
+  --ink-body: #2b3140;
+  --ink-secondary: #5f5a4f;
+  --ink-muted: #8a8172;
+  --azul: #13468f;
+  --azul-hover: #0d346e;
+  --terracota: #c4532d;
+  --terracota-hover: #a54220;
+  --ocra: #e5a317;
+  --accent-link: #13468f;
+  --accent-link-hover: #0d346e;
+  --tint-blue-bg: #e8f0fa;
+  --tint-blue-fg: #13468f;
+  --tint-green-bg: #e7f2ea;
+  --tint-green-fg: #26613e;
+  --tint-yellow-bg: #fef3d2;
+  --tint-yellow-fg: #855307;
+  --tint-red-bg: #fcebe6;
+  --tint-red-fg: #a4381c;
 }
 
 html,
 body {
   font-family: var(--font-sans);
   background-color: var(--canvas);
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(246, 193, 59, 0.14), transparent 60%),
+    radial-gradient(900px 500px at 10% 100%, rgba(19, 70, 143, 0.06), transparent 65%);
+  background-attachment: fixed;
   color: var(--ink-body);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.62;
+}
+
+/* Top Lisbon ceramic ribbon */
+.azulejo-strip {
+  height: 5px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #13468f 0 18px,
+    #fffdf8 18px 22px,
+    #e5a317 22px 32px,
+    #fffdf8 32px 36px,
+    #c4532d 36px 48px,
+    #fffdf8 48px 52px
+  );
+}
+
+/* Repeating miniature cobalt tile frieze */
+.azulejo-frieze {
+  height: 14px;
+  background-color: #e9f0fa;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 7L7 0L14 7L7 14Z M14 7L21 0L28 7L21 14Z' fill='none' stroke='%2313468f' stroke-opacity='0.24' stroke-width='1'/%3E%3Ccircle cx='7' cy='7' r='1.7' fill='%23e5a317' fill-opacity='0.75'/%3E%3Ccircle cx='21' cy='7' r='1.7' fill='%2313468f' fill-opacity='0.38'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 28px 14px;
 }
 
 .wordmark {
   font-family: var(--font-brand);
   font-weight: 400;
-  letter-spacing: 0.005em;
-  line-height: 1.25;
-  color: var(--ink-title);
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+  color: var(--azul);
   white-space: nowrap;
+}
+
+.editorial-kicker {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--terracota);
 }
 
 .doc-h1,
@@ -79,79 +132,121 @@ body {
 }
 
 .doc-h1 {
-  font-size: clamp(2.125rem, 1.7rem + 1.75vw, 3rem);
-  font-weight: 550;
-  letter-spacing: -0.035em;
-  line-height: 1.12;
+  font-size: clamp(2.15rem, 1.7rem + 1.8vw, 3.05rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
 .doc-h2 {
   font-weight: 600;
   letter-spacing: -0.015em;
-  line-height: 1.25;
+  line-height: 1.24;
 }
 
 .phrase {
-  font-size: clamp(1.5rem, 1.32rem + 0.65vw, 1.875rem);
+  font-size: clamp(1.48rem, 1.3rem + 0.65vw, 1.85rem);
   font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.013em;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
 }
 
 .phrase-compact {
-  font-size: 1.25rem;
+  font-size: 1.24rem;
   line-height: 1.4;
 }
 
+/* Tactile porcelain paper cards */
+.lisboa-card {
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgba(22, 35, 59, 0.04),
+    0 10px 26px -18px rgba(19, 70, 143, 0.18);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.lisboa-card-interactive:hover {
+  border-color: #c8d6ea;
+  box-shadow:
+    0 2px 6px rgba(22, 35, 59, 0.05),
+    0 14px 30px -16px rgba(19, 70, 143, 0.24);
+  transform: translateY(-1px);
+}
+
+.callout-block {
+  background-color: var(--surface-warm);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+}
+
 .btn-primary {
-  background-color: #1a1a1a;
-  color: #ffffff;
-  border: 1px solid #1a1a1a;
-  border-radius: 6px;
-  font-weight: 500;
-  transition: background-color 140ms ease, transform 100ms ease;
+  background-color: var(--azul);
+  color: #fffdf8;
+  border: 1px solid var(--azul);
+  border-radius: 9px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px -2px rgba(19, 70, 143, 0.42);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #33322e;
+  background-color: var(--azul-hover);
+  border-color: var(--azul-hover);
+  box-shadow: 0 6px 14px -6px rgba(19, 70, 143, 0.55);
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: translateY(0.5px) scale(0.985);
+}
+
+.btn-terracota {
+  background-color: var(--terracota);
+  color: #fffdf8;
+  border: 1px solid var(--terracota);
+  border-radius: 9px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px -2px rgba(196, 83, 45, 0.4);
+  transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.btn-terracota:hover:not(:disabled) {
+  background-color: var(--terracota-hover);
+  box-shadow: 0 6px 14px -6px rgba(196, 83, 45, 0.52);
 }
 
 .btn-secondary {
-  background-color: #ffffff;
-  color: #37352f;
-  border: 1px solid #e3e2df;
-  border-radius: 6px;
+  background-color: var(--surface);
+  color: var(--ink-title);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 9px;
   font-weight: 500;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  box-shadow: 0 1px 2px rgba(22, 35, 59, 0.04);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #f7f6f3;
-  border-color: #d3d1cb;
+  background-color: #f6efe1;
+  border-color: #bfa986;
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .btn-ghost {
   background-color: transparent;
-  color: #6f6e69;
-  border-radius: 6px;
+  color: var(--ink-secondary);
+  border-radius: 8px;
   font-weight: 500;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color 130ms ease, color 130ms ease;
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background-color: #efefed;
-  color: #1a1a1a;
-}
-
-.callout-block {
-  background-color: #f7f6f3;
-  border: 1px solid #ebebea;
-  border-radius: 6px;
+  background-color: var(--surface-hover);
+  color: var(--ink-title);
 }
 
 @keyframes audioBar {
@@ -167,9 +262,24 @@ body {
   animation: audioBar 0.85s ease-in-out infinite;
 }
 
-/* Crisp Notion-blue keyboard focus ring */
+@keyframes gentleFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: gentleFadeUp 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Crisp Cobalt keyboard focus ring */
 :where(button, a, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-link);
+  outline: 2px solid var(--azul);
   outline-offset: 2px;
 }
 
@@ -177,46 +287,55 @@ body {
   font-family: var(--font-sans);
   font-size: 11px;
   line-height: 1;
-  padding: 2px 5px;
-  border-radius: 4px;
-  border: 1px solid #e3e2df;
-  background-color: #f7f6f3;
-  color: #787774;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--surface);
+  color: var(--ink-secondary);
+  box-shadow: 0 1px 0 var(--hairline);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .audio-bar {
-    animation: none;
-    transform: scaleY(0.75);
-  }
-}
-
-@theme {
-  --color-azul: #113f8b;
+/* Sunlit Lisbon Postcard Cover */
+.cover-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(520px 360px at 84% 48%, rgba(246, 193, 59, 0.24), transparent 72%),
+    linear-gradient(155deg, #fffdf8 0%, #fcf6e9 100%);
+  border: 1px solid #e4d8bf;
+  border-radius: 20px;
+  box-shadow:
+    0 2px 4px rgba(22, 35, 59, 0.04),
+    0 18px 40px -24px rgba(19, 70, 143, 0.24);
 }
 
 .cover {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(0, 1fr) 43%;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) 44%;
+  gap: 1.75rem;
+}
+
+.cover img {
+  mix-blend-mode: multiply;
+  filter: contrast(1.03) saturate(1.04);
 }
 
 .cover .doc-h1 {
-  margin-block: 1rem 0.75rem;
-  font-size: clamp(2.7rem, 4.35vw, 3.75rem);
-  line-height: 1.04;
+  margin-block: 0.75rem 0.65rem;
+  font-size: clamp(2.45rem, 3.8vw, 3.45rem);
+  line-height: 1.05;
 }
 
 .cover .long-phrase {
-  font-size: clamp(2rem, 3.15vw, 2.75rem);
+  font-size: clamp(1.9rem, 2.95vw, 2.6rem);
 }
 
 .cover-actions > div > button {
   min-height: 44px;
-  min-width: 7.5rem;
+  min-width: 7.75rem;
   justify-content: center;
-  font-size: 1rem;
+  font-size: 0.98rem;
 }
 
 @media (width < 44rem) {
@@ -229,15 +348,28 @@ body {
   .cover img {
     grid-row: 1;
     justify-self: center;
-    width: min(54vw, 15rem);
+    width: min(62vw, 15.5rem);
   }
 
   .cover .doc-h1 {
-    margin-block: 0.75rem 0.5rem;
-    font-size: clamp(2rem, 9.5vw, 2.65rem);
+    margin-block: 0.6rem 0.45rem;
+    font-size: clamp(1.95rem, 9vw, 2.55rem);
   }
 
   .cover .long-phrase {
-    font-size: 1.9rem;
+    font-size: 1.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-bar,
+  .page-enter {
+    animation: none;
+  }
+  .audio-bar {
+    transform: scaleY(0.75);
+  }
+  .lisboa-card-interactive:hover {
+    transform: none;
   }
 }

@@ -520,24 +520,24 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
     return (
       <div
         key={clip.id}
-        className="flex items-center justify-between gap-2 rounded-[6px] border border-[#E9E9E7] bg-[#FFFFFF] px-2.5 py-2"
+        className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E6DCC6] bg-[#FFFDF8] px-3 py-2"
       >
         <div className="min-w-0 flex items-center gap-2">
           <span
-            className={`shrink-0 rounded-[4px] px-1.5 py-0.5 text-[10.5px] font-medium ${
+            className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
               clip.variety === 'pt-pt'
-                ? 'bg-[#E7F3F8] text-[#1D5A8A]'
+                ? 'bg-[#E8F0FA] text-azul'
                 : clip.variety === 'pt-br'
-                ? 'bg-[#EDF3EC] text-[#2B6338]'
-                : 'bg-[#F7F6F3] text-[#6F6E69]'
+                ? 'bg-[#E7F2EA] text-[#26613E]'
+                : 'bg-[#F3ECDD] text-[#5F5A4F]'
             }`}
           >
             {clip.variety === 'pt-pt' ? 'PT-PT' : clip.variety === 'pt-br' ? 'PT-BR' : 'PT'}
           </span>
           <div className="min-w-0">
-            <p className="text-[13px] text-[#37352F] truncate">{clip.label}</p>
+            <p className="text-[13px] text-[#2B3140] truncate">{clip.label}</p>
             {hasError && (
-              <p className="text-[11px] text-[#9F2F2D]">Audio no disponible en este navegador</p>
+              <p className="text-[11px] text-[#A4381C]">Audio no disponible en este navegador</p>
             )}
           </div>
         </div>
@@ -545,10 +545,10 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
         <button
           type="button"
           onClick={() => handlePlayCommonsAudio(clip)}
-          className={`shrink-0 inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-[12px] font-medium transition cursor-pointer ${
+          className={`shrink-0 inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-[12px] font-semibold transition cursor-pointer ${
             isPlaying
-              ? 'bg-[#2383E2] text-white border-[#2383E2]'
-              : 'bg-[#1A1A1A] text-white border-[#1A1A1A] hover:bg-[#33322E]'
+              ? 'bg-[#C4532D] text-white border-[#C4532D]'
+              : 'bg-[#13468F] text-[#FFFDF8] border-[#13468F] hover:bg-[#0D346E]'
           }`}
           aria-label={isPlaying ? `Detener audio ${clip.label}` : `Escuchar audio ${clip.label}`}
         >
@@ -577,9 +577,9 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="presentation">
-      {/* Subtle Notion backdrop */}
+      {/* Warm translucent backdrop */}
       <div
-        className="fixed inset-0 bg-[#1A1A1A]/15 transition-opacity"
+        className="fixed inset-0 bg-[#16233B]/30 backdrop-blur-[2px] transition-opacity"
         onClick={() => {
           stopCommonsAudio();
           onClose();
@@ -587,27 +587,28 @@ export const WiktionaryDrawer: React.FC<WiktionaryDrawerProps> = ({
         aria-hidden="true"
       />
 
-      {/* Notion Side-Peek Panel */}
+      {/* Lisbon Porcelain Side-Peek Panel */}
       <aside
-        className="relative z-10 self-end sm:self-stretch flex flex-col w-full sm:w-[440px] max-w-full h-[calc(100%-2.5rem)] sm:h-full mt-auto sm:mt-0 bg-[#FFFFFF] text-[#37352F] border-t sm:border-t-0 sm:border-l border-[#E9E9E7] rounded-t-[10px] sm:rounded-none shadow-[-8px_0_28px_rgba(15,15,15,0.08)]"
+        className="relative z-10 self-end sm:self-stretch flex flex-col w-full sm:w-[448px] max-w-full h-[calc(100%-2.5rem)] sm:h-full mt-auto sm:mt-0 bg-[#FFFDF8] text-[#2B3140] border-t sm:border-t-0 sm:border-l border-[#DFD2B8] rounded-t-[16px] sm:rounded-none shadow-[-10px_0_32px_rgba(22,35,59,0.16)] overflow-hidden"
       >
+        <div className="azulejo-strip shrink-0" aria-hidden="true" />
         {/* Top Utility Header */}
-        <div className="shrink-0 border-b border-[#E9E9E7] px-4 py-3 space-y-2.5 bg-[#FFFFFF] rounded-t-[10px] sm:rounded-none">
+        <div className="shrink-0 border-b border-[#E7DECB] px-4 py-3 space-y-2.5 bg-[#FAF5EB]">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               {history.length > 0 && (
                 <button
                   type="button"
                   onClick={handleGoBack}
-                  className="inline-flex items-center gap-1 rounded-[6px] px-2 py-1 text-[12.5px] font-medium text-[#6F6E69] hover:bg-[#EFEFED] hover:text-[#1A1A1A] transition cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[12.5px] font-semibold text-[#5F5A4F] hover:bg-[#EFE6D4] hover:text-[#16233B] transition cursor-pointer"
                   title={`Volver a "${history[history.length - 1]}"`}
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Volver</span>
                 </button>
               )}
-              <div className="flex items-center gap-1.5 text-[12px] font-medium text-[#6F6E69] truncate">
-                <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#9B9A97]" />
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-azul truncate">
+                <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#C4532D]" />
                 <span className="truncate">Wiktionary · Portugués</span>
               </div>
             </div>

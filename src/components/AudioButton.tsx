@@ -48,17 +48,17 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
   const mainClass =
     variant === 'br'
       ? isPlayingNormal
-        ? 'bg-[#2B6338] text-white border-[#2B6338]'
-        : 'bg-white text-[#2B6338] border-[#D7E6D9] hover:bg-[#EDF3EC]'
+        ? 'bg-[#26613E] text-[#FFFDF8] border-[#26613E] shadow-xs'
+        : 'bg-[#FFFDF8] text-[#26613E] border-[#C5DEC9] hover:bg-[#E7F2EA]'
       : variant === 'subtle'
       ? isPlayingNormal
-        ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]'
-        : 'bg-white text-[#37352F] border-[#E3E2DF] hover:bg-[#F7F6F3]'
+        ? 'bg-[#C4532D] text-[#FFFDF8] border-[#C4532D] shadow-xs'
+        : 'bg-[#FFFDF8] text-[#16233B] border-[#D4C6AB] hover:bg-[#F6EFE1] hover:border-[#BFA986]'
       : isPlayingNormal
-      ? 'bg-[#2383E2] text-white border-[#2383E2]'
-      : 'bg-[#1A1A1A] text-white border-[#1A1A1A] hover:bg-[#33322E]';
+      ? 'bg-[#C4532D] text-[#FFFDF8] border-[#C4532D] shadow-xs'
+      : 'bg-[#13468F] text-[#FFFDF8] border-[#13468F] hover:bg-[#0D346E] shadow-[0_2px_6px_-2px_rgba(19,70,143,0.45)]';
 
-  const pad = compact ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-[13px]';
+  const pad = compact ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-[13.5px]';
 
   return (
     <div className="inline-flex items-center gap-1.5">
@@ -66,7 +66,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
         type="button"
         onClick={handlePlay}
         aria-pressed={isPlayingNormal}
-        className={`inline-flex items-center gap-1.5 rounded-[6px] border font-medium transition cursor-pointer ${pad} ${mainClass}`}
+        className={`inline-flex items-center gap-1.5 rounded-[9px] border font-semibold transition cursor-pointer ${pad} ${mainClass}`}
         aria-label={
           isPlayingNormal
             ? `Detener ${label || 'audio'}`
@@ -98,12 +98,12 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
               ? 'Detener audio lento'
               : 'Reproducir más lento manteniendo el tono natural'
           }
-          className={`inline-flex items-center gap-1 rounded-[6px] border tabular-nums font-medium transition cursor-pointer ${
-            compact ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1.5 text-xs'
+          className={`inline-flex items-center gap-1 rounded-[9px] border tabular-nums font-medium transition cursor-pointer ${
+            compact ? 'px-2 py-1 text-[11.5px]' : 'px-2.5 py-1.5 text-xs'
           } ${
             isPlayingSlow
-              ? 'bg-[#2383E2] text-white border-[#2383E2]'
-              : 'bg-white text-[#6F6E69] border-[#E3E2DF] hover:bg-[#F7F6F3] hover:text-[#1A1A1A]'
+              ? 'bg-[#C4532D] text-[#FFFDF8] border-[#C4532D]'
+              : 'bg-[#FFFDF8] text-[#5F5A4F] border-[#D9CCB5] hover:bg-[#FEF4D4] hover:text-[#16233B] hover:border-[#E5A317]'
           }`}
           title="Reproducir más lento manteniendo el tono natural"
         >

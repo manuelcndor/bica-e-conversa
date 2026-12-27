@@ -210,7 +210,7 @@ export const PortugueseText: React.FC<PortugueseTextProps> = ({
                 triggerLookup(e);
               }
             }}
-            className="cursor-pointer rounded-[3px] transition-colors hover:underline decoration-dotted decoration-[#9B9A97] underline-offset-4 hover:bg-[#F7F6F3] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#2383E2]"
+            className="cursor-pointer rounded-[4px] px-[1px] -mx-[1px] transition-colors underline decoration-dotted decoration-1 decoration-[#13468F]/22 underline-offset-[0.18em] hover:decoration-[#C4532D] hover:bg-[#FEF4D4]/85 hover:text-[#0D336A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#13468F]"
           >
             {part}
           </span>

@@ -31,16 +31,16 @@ interface DayCourseViewProps {
 }
 
 const REGISTER_TAG: Record<string, { label: string; cls: string }> = {
-  respetuoso: { label: 'Respetuoso', cls: 'bg-[#E7F3F8] text-[#1D5A8A]' },
-  casual: { label: 'Casual', cls: 'bg-[#EDF3EC] text-[#2B6338]' },
-  tasca: { label: 'Café y tasca', cls: 'bg-[#FBF3DB] text-[#855E14]' },
-  sorpresa: { label: 'Cultural', cls: 'bg-[#FDEBEC] text-[#9F2F2D]' },
+  respetuoso: { label: 'Respetuoso', cls: 'bg-[#E8F0FA] text-[#13468F] border border-[#C6DAF3]' },
+  casual: { label: 'Casual', cls: 'bg-[#E7F2EA] text-[#26613E] border border-[#C2DEC9]' },
+  tasca: { label: 'Café y tasca', cls: 'bg-[#FEF4D4] text-[#855307] border border-[#EDD184]' },
+  sorpresa: { label: 'Cultural', cls: 'bg-[#FCECE4] text-[#A4381C] border border-[#F0C6B4]' },
 };
 
 const KIND_TAG: Record<string, { label: string; cls: string }> = {
-  lesson: { label: 'Micro-lección', cls: 'bg-[#F1F1EF] text-[#5D5B54]' },
-  review: { label: 'Repaso espaciado', cls: 'bg-[#E7F3F8] text-[#1D5A8A]' },
-  milestone: { label: 'Hito mensual', cls: 'bg-[#FBF3DB] text-[#855E14]' },
+  lesson: { label: 'Micro-lección', cls: 'bg-[#F3ECDD] text-[#5F5A4F] border border-[#E2D6BE]' },
+  review: { label: 'Repaso espaciado', cls: 'bg-[#E8F0FA] text-[#13468F] border border-[#C6DAF3]' },
+  milestone: { label: 'Hito mensual', cls: 'bg-[#FEF4D4] text-[#855307] border border-[#EDD184]' },
 };
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -128,70 +128,99 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
   };
 
   return (
-    <article className="space-y-10 pb-16">
-      <header className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
-          <button
-            type="button"
-            onClick={() => onNavigateTab('roadmap')}
-            className="inline-flex items-center gap-1.5 font-medium text-azul hover:underline cursor-pointer"
-          >
-            <ArrowLeft size={16} /> Volver a la ruta
-          </button>
-          <span className="text-[#6F6E69]">
-            Semana {dayObj.week} · {remainingMinutes(dayObj.week, progressByDay)} min pendientes
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3 text-sm text-[#6F6E69]">
-          <Azulejo size={44} />
-          <div>
-            <p className="text-azul font-semibold">Día {dayObj.day} de {TOTAL_DAYS}</p>
-            <p>{dayObj.weekTitle}</p>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <h1 className="doc-h1">
-            <span className="sr-only">Día {dayObj.day}. </span>{dayObj.title}
-          </h1>
-          <p className="text-[17px] text-[#6F6E69] leading-relaxed">{dayObj.subtitle}</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#6F6E69]">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock size={15} aria-hidden="true" /> {dayObj.durationMin} min
-          </span>
-          <span className={`rounded-[4px] px-2 py-0.5 ${kindBadge.cls}`}>{kindBadge.label}</span>
-          {dayProgress?.completed ? (
-            <span className="inline-flex items-center gap-1 text-[#2B6338]">
-              <Check size={15} /> Completado{dayProgress.quizScore != null && ` · ${dayProgress.quizScore}%`}
+    <article className="space-y-8 pb-20">
+      {/* Editorial Lesson Header Card */}
+      <header className="lisboa-card overflow-hidden">
+        <div className="azulejo-frieze" aria-hidden="true" />
+        <div className="p-5 sm:p-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+            <button
+              type="button"
+              onClick={() => onNavigateTab('roadmap')}
+              className="inline-flex items-center gap-1.5 font-semibold text-azul hover:underline cursor-pointer"
+            >
+              <ArrowLeft size={16} /> Volver a la ruta
+            </button>
+            <span className="text-[#5F5A4F] text-xs font-medium">
+              Semana {dayObj.week} · {remainingMinutes(dayObj.week, progressByDay)} min pendientes
             </span>
-          ) : <span>Pendiente</span>}
-        </div>
+          </div>
 
-        <DaySearch onSelectDay={onSelectDay} />
-        <nav aria-label="Secciones de la sesión"
-          className="flex flex-wrap items-center gap-x-6 gap-y-2 pb-4 border-b border-[#E9E9E7] font-medium text-azul">
-          <a href="#frases" className="inline-flex items-center gap-2 hover:underline">
-            <Headphones size={17} aria-hidden="true" /> Ir a las frases
-          </a>
-          <a href="#prueba" className="inline-flex items-center gap-2 hover:underline">
-            <ListChecks size={18} aria-hidden="true" /> Ir a la prueba
-          </a>
-        </nav>
+          <div className="flex items-center gap-3.5 text-sm text-[#5F5A4F]">
+            <Azulejo
+              size={48}
+              tone={dayProgress?.completed ? 'completed' : dayObj.month === 2 ? 'terracota' : 'azul'}
+            />
+            <div>
+              <p className="editorial-kicker">
+                Día {dayObj.day} de {TOTAL_DAYS}
+              </p>
+              <p className="font-semibold text-[#16233B]">{dayObj.weekTitle}</p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h1 className="doc-h1">
+              <span className="sr-only">Día {dayObj.day}. </span>
+              {dayObj.title}
+            </h1>
+            <p className="text-[17px] text-[#5F5A4F] leading-relaxed">{dayObj.subtitle}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF5EB] border border-[#E4D8BF] px-2.5 py-1 text-[#5F5A4F]">
+              <Clock size={14} aria-hidden="true" className="text-azul" /> {dayObj.durationMin} min
+            </span>
+            <span className={`rounded-full px-2.5 py-1 ${kindBadge.cls}`}>{kindBadge.label}</span>
+            {dayProgress?.completed ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F2EA] border border-[#B9DAC3] px-2.5 py-1 text-[#26613E]">
+                <Check size={14} /> Completado{dayProgress.quizScore != null && ` · ${dayProgress.quizScore}%`}
+              </span>
+            ) : (
+              <span className="rounded-full bg-[#FAF5EB] border border-[#E4D8BF] px-2.5 py-1 text-[#8A8172]">
+                Pendiente
+              </span>
+            )}
+          </div>
+
+          <DaySearch onSelectDay={onSelectDay} />
+
+          <nav
+            aria-label="Secciones de la sesión"
+            className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#EFE6D4]"
+          >
+            <a
+              href="#frases"
+              className="inline-flex items-center gap-2 rounded-[9px] bg-[#E8F0FA] hover:bg-[#DCE8F8] px-3.5 py-1.5 text-sm font-semibold text-azul transition"
+            >
+              <Headphones size={16} aria-hidden="true" /> Ir a las frases
+            </a>
+            <a
+              href="#prueba"
+              className="inline-flex items-center gap-2 rounded-[9px] bg-[#FCECE4] hover:bg-[#F8DFD3] px-3.5 py-1.5 text-sm font-semibold text-[#A4381C] transition"
+            >
+              <ListChecks size={16} aria-hidden="true" /> Ir a la prueba
+            </a>
+          </nav>
+        </div>
       </header>
 
-      {/* Section 1: Pareto Callout Block */}
-      <section className="space-y-4">
-        <h2 className="doc-h2 text-[27px]"><span className="text-azul">1. </span>{dayObj.paretoRuleTitle}</h2>
-        <p className="text-base text-[#37352F] leading-[1.68]">{dayObj.paretoRuleSummary}</p>
+      {/* Section 1: Pareto Artisan Notebook Sheet */}
+      <section className="lisboa-card p-5 sm:p-7 space-y-4">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#13468F] text-[#F6C13B] font-serif text-[17px] font-bold shrink-0">
+            1
+          </span>
+          <h2 className="doc-h2 text-[24px] sm:text-[26px]">{dayObj.paretoRuleTitle}</h2>
+        </div>
 
-        <div className="callout-block p-5 space-y-2.5">
-          <ul className="space-y-2.5 text-[14.5px] text-[#37352F] leading-[1.6]">
+        <p className="text-[16px] text-[#2B3140] leading-[1.7]">{dayObj.paretoRuleSummary}</p>
+
+        <div className="rounded-[12px] bg-[#FAF5EB] border border-[#E6DAC2] border-l-4 border-l-[#E5A317] p-5 space-y-3">
+          <ul className="space-y-3 text-[15px] text-[#2B3140] leading-[1.6]">
             {dayObj.paretoBullets.map((b, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="font-serif text-[18px] leading-snug text-azul shrink-0">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#E8F0FA] font-serif text-[13px] font-bold text-azul shrink-0 mt-0.5">
                   0{i + 1}
                 </span>
                 <span>{b}</span>
@@ -200,23 +229,26 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
           </ul>
         </div>
 
-        <div className="border-l-2 border-azul pl-4 py-0.5 text-[14px] text-[#5D5B54]">
-          <strong className="font-semibold text-[#1A1A1A]">Puente desde el español: </strong>
+        <div className="rounded-[11px] bg-[#FCECE4]/65 border border-[#F0C8B8] px-4 py-3 text-[14.5px] text-[#4E2A1D]">
+          <strong className="font-bold text-[#A4381C]">Puente desde el español: </strong>
           {dayObj.spanishLeverageNote}
         </div>
       </section>
 
-      <hr className="border-[#E9E9E7]" />
-
-      {/* Section 2: Phrases Document List */}
-      <section id="frases" tabIndex={-1} className="scroll-mt-20 space-y-2">
-        <div className="flex flex-wrap items-start justify-between gap-3 pb-2">
-          <div className="space-y-0.5">
-            <h2 className="doc-h2 text-[24px]">
-              <span className="text-azul">2. </span>{dayObj.kind === 'review' ? 'Frases clave para repasar' : 'Frases de hoy'} (
-              {dayObj.phrases.length})
-            </h2>
-            <p className="text-xs text-[#9B9A97]">
+      {/* Section 2: Porcelain Phrase Cards */}
+      <section id="frases" tabIndex={-1} className="scroll-mt-20 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#C4532D] text-[#FFFDF8] font-serif text-[15px] font-bold shrink-0">
+                2
+              </span>
+              <h2 className="doc-h2 text-[24px]">
+                {dayObj.kind === 'review' ? 'Frases clave para repasar' : 'Frases de hoy'} (
+                {dayObj.phrases.length})
+              </h2>
+            </div>
+            <p className="text-xs text-[#6B6457]">
               Voces nativas de Lisboa · Haz clic en cualquier palabra en portugués para abrir
               Wiktionary.
             </p>
@@ -229,10 +261,10 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
               setRevealedSpanish({});
             }}
             aria-pressed={hideSpanish}
-            className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer shrink-0 ${
+            className={`inline-flex items-center gap-1.5 rounded-[9px] border px-3 py-1.5 text-xs font-semibold transition cursor-pointer shrink-0 ${
               hideSpanish
-                ? 'bg-[#1A1A1A] border-[#1A1A1A] text-white'
-                : 'bg-white border-[#E3E2DF] text-[#5D5B54] hover:bg-[#F7F6F3] hover:text-[#1A1A1A]'
+                ? 'bg-[#13468F] border-[#13468F] text-[#FFFDF8]'
+                : 'bg-[#FFFDF8] border-[#D4C6AB] text-[#4F4B42] hover:bg-[#F3ECDD] hover:text-[#16233B]'
             }`}
           >
             {hideSpanish ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
@@ -240,7 +272,7 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
           </button>
         </div>
 
-        <div className="divide-y divide-[#E9E9E7] border-y border-[#E9E9E7]">
+        <div className="space-y-3.5">
           {dayObj.phrases.map((ph) => {
             const isSaved = savedKeys.has(ph.id);
             const isShadowOpen = openShadowingId === ph.id;
@@ -249,16 +281,16 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
             const reg = REGISTER_TAG[ph.register] || REGISTER_TAG.casual;
 
             return (
-              <div key={ph.id} className="py-5 space-y-2.5">
+              <div key={ph.id} className="lisboa-card p-5 space-y-3">
                 <div className="flex flex-col gap-3">
-                  <div className="space-y-1 flex-1 min-w-0">
+                  <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-block rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${reg.cls}`}
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${reg.cls}`}
                       >
                         {reg.label}
                       </span>
-                      <span className="text-[11px] text-[#9B9A97]">
+                      <span className="text-[12px] text-[#8A8172]">
                         {ph.speaker === 'duarte' ? 'Duarte' : 'Raquel'} · {ph.category}
                       </span>
                     </div>
@@ -268,40 +300,40 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
                     </p>
 
                     {isSpanishVisible ? (
-                      <p className="text-[16px] text-[#5D5B54]">
+                      <p className="text-[16px] text-[#4F4B42]">
                         {ph.esMeaning}
                         {ph.literalEs ? (
-                          <span className="text-[#9B9A97] italic"> — lit. “{ph.literalEs}”</span>
+                          <span className="text-[#8A8172] italic"> — lit. “{ph.literalEs}”</span>
                         ) : null}
                       </p>
                     ) : (
                       <button
                         type="button"
                         onClick={() => toggleRevealPhrase(ph.id)}
-                        className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#F7F6F3] border border-[#E9E9E7] px-2 py-0.5 text-[13px] text-[#6F6E69] hover:text-[#1A1A1A] hover:border-[#D3D1CB] transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#FAF5EB] border border-[#E2D6BE] px-2.5 py-1 text-[13px] font-medium text-[#5F5A4F] hover:text-[#16233B] hover:border-[#13468F]/40 transition cursor-pointer"
                       >
-                        <Eye className="h-3 w-3" />
+                        <Eye className="h-3.5 w-3.5 text-azul" />
                         <span>Revelar significado en español</span>
                       </button>
                     )}
 
-                    <div className="pt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px]">
-                      <span className="font-medium text-[#1D5A8A]">{ph.spanishCue}</span>
-                      <span className="text-sm text-[#6F6E69] break-words">{ph.ipa}</span>
+                    <div className="pt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13.5px]">
+                      <span className="font-semibold text-azul">{ph.spanishCue}</span>
+                      <span className="text-sm text-[#6B6457] break-words">{ph.ipa}</span>
                     </div>
                   </div>
 
                   {/* Phrase controls */}
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0 pt-0.5">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 pt-1">
                     <AudioButton audioId={ph.audioId} compact />
                     <button
                       type="button"
                       onClick={() => setOpenShadowingId(isShadowOpen ? null : ph.id)}
                       aria-expanded={isShadowOpen}
-                      className={`inline-flex items-center gap-1 rounded-[6px] border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 rounded-[9px] border px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                         isShadowOpen
-                          ? 'bg-[#F7F6F3] border-[#37352F] text-[#1A1A1A]'
-                          : 'bg-white border-[#E3E2DF] text-[#6F6E69] hover:bg-[#F7F6F3] hover:text-[#1A1A1A]'
+                          ? 'bg-[#FCECE4] border-[#C4532D] text-[#A4381C]'
+                          : 'bg-[#FFFDF8] border-[#D4C6AB] text-[#5F5A4F] hover:bg-[#F3ECDD] hover:text-[#16233B]'
                       }`}
                       title="Grabar y comparar tu voz"
                     >
@@ -321,10 +353,10 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
                         })
                       }
                       aria-pressed={isSaved}
-                      className={`inline-flex items-center justify-center rounded-[6px] border p-1.5 transition cursor-pointer ${
+                      className={`inline-flex items-center justify-center rounded-[9px] border p-1.5 transition cursor-pointer ${
                         isSaved
-                          ? 'bg-[#FBF3DB] border-[#E7D39B] text-[#855E14]'
-                          : 'bg-white border-[#E3E2DF] text-[#9B9A97] hover:bg-[#F7F6F3] hover:text-[#1A1A1A]'
+                          ? 'bg-[#FEF4D4] border-[#E5A317] text-[#855307]'
+                          : 'bg-[#FFFDF8] border-[#D4C6AB] text-[#8A8172] hover:bg-[#F3ECDD] hover:text-[#16233B]'
                       }`}
                       title={isSaved ? 'Guardada en Mi cuaderno' : 'Guardar en Mi cuaderno'}
                       aria-label={
@@ -336,16 +368,16 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
                   </div>
                 </div>
 
-                {/* Notion Toggle for Context & PT-BR trap */}
-                <div>
+                {/* Context & PT-BR trap Toggle */}
+                <div className="pt-1 border-t border-[#F0E7D5]">
                   <button
                     type="button"
                     onClick={() => toggleNote(ph.id)}
                     aria-expanded={isNoteOpen}
-                    className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#787774] hover:text-[#1A1A1A] transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6B6457] hover:text-azul transition cursor-pointer"
                   >
                     {isNoteOpen ? (
-                      <ChevronDown className="h-3.5 w-3.5" />
+                      <ChevronDown className="h-3.5 w-3.5 text-azul" />
                     ) : (
                       <ChevronRight className="h-3.5 w-3.5" />
                     )}
@@ -353,11 +385,11 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
                   </button>
 
                   {isNoteOpen && (
-                    <div className="mt-2 ml-4 pl-3 border-l border-[#E3E2DF] space-y-1.5 text-[13.5px] text-[#5D5B54]">
+                    <div className="mt-2.5 ml-2 pl-3.5 border-l-2 border-[#E5A317] space-y-1.5 text-[14px] text-[#4F4B42]">
                       <p>{ph.usageTip}</p>
                       {ph.brTrap && (
-                        <p className="text-[#855E14]">
-                          <strong className="font-medium">Ojo PT-BR / ES:</strong> {ph.brTrap}
+                        <p className="text-[#855307] bg-[#FEF4D4]/70 rounded-[8px] px-3 py-1.5">
+                          <strong className="font-semibold">Ojo PT-BR / ES:</strong> {ph.brTrap}
                         </p>
                       )}
                     </div>
@@ -374,18 +406,24 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
       </section>
 
       {/* Section 3: Active Check */}
-      <section id="prueba" tabIndex={-1} className="scroll-mt-20 space-y-5">
+      <section id="prueba" tabIndex={-1} className="scroll-mt-20 lisboa-card p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="doc-h2 text-[27px]"><span className="text-azul">3. </span>Comprobación rápida</h2>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#E5A317] text-[#16233B] font-serif text-[17px] font-bold shrink-0">
+              3
+            </span>
+            <h2 className="doc-h2 text-[25px]">Comprobación rápida</h2>
+          </div>
+
           {answeredCount > 0 && (
             <div className="flex items-center gap-3">
-              <span className="tabular-nums text-xs text-[#6F6E69]">
+              <span className="tabular-nums rounded-full bg-[#E8F0FA] px-2.5 py-1 text-xs font-bold text-azul">
                 {correctCount}/{dayObj.quiz.length} ({currentQuizPct}%)
               </span>
               <button
                 type="button"
                 onClick={resetDayQuiz}
-                className="btn-ghost inline-flex items-center gap-1 px-2 py-1 text-xs cursor-pointer"
+                className="btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reintentar</span>
@@ -400,7 +438,7 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
             return (
               <div key={q.id} className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[15px] font-medium text-[#1A1A1A]">
+                  <p className="text-[15.5px] font-semibold text-[#16233B]">
                     {qIdx + 1}. {q.prompt}
                   </p>
                   {q.audioId && (
@@ -408,20 +446,20 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
                   )}
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {q.options.map((opt, oIdx) => {
                     const isPicked = chosenIdx === oIdx;
                     const revealed = chosenIdx !== undefined;
 
                     let rowStyle =
-                      'border-[#E9E9E7] bg-white text-[#37352F] hover:bg-[#F7F6F3]';
+                      'border-[#E4D8BF] bg-[#FAF5EB]/55 text-[#16233B] hover:bg-[#FFFDF8] hover:border-[#9BB9E3]';
                     if (revealed) {
                       if (opt.isCorrect) {
-                        rowStyle = 'border-[#BBDAC0] bg-[#EDF3EC] text-[#1F4A29]';
+                        rowStyle = 'border-[#9ACBA8] bg-[#E7F2EA] text-[#1B4A2E]';
                       } else if (isPicked) {
-                        rowStyle = 'border-[#EAC2C2] bg-[#FDEBEC] text-[#802322]';
+                        rowStyle = 'border-[#E7AE9C] bg-[#FCECE4] text-[#8E3216]';
                       } else {
-                        rowStyle = 'border-[#F1F1EF] bg-white text-[#9B9A97]';
+                        rowStyle = 'border-[#EFE6D4] bg-[#FFFDF8]/60 text-[#8A8172]';
                       }
                     }
 
@@ -432,11 +470,11 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
                         onClick={() =>
                           setAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
                         }
-                        className={`w-full text-left rounded-[6px] border px-3.5 py-2.5 text-[14px] transition cursor-pointer ${rowStyle}`}
+                        className={`w-full text-left rounded-[10px] border px-4 py-3 text-[14.5px] transition cursor-pointer ${rowStyle}`}
                       >
-                        <div className="font-medium">{opt.label}</div>
+                        <div className="font-semibold">{opt.label}</div>
                         {revealed && (isPicked || opt.isCorrect) && (
-                          <p className="mt-1 text-[13px] font-normal opacity-90">
+                          <p className="mt-1 text-[13.5px] font-normal opacity-95">
                             {opt.explanation}
                           </p>
                         )}
@@ -450,16 +488,14 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
         </div>
       </section>
 
-      <hr className="border-[#E9E9E7]" />
-
-      {/* Daily Mission + Footer Actions */}
+      {/* Daily Mission + Prev/Next Book Navigation */}
       <footer className="space-y-4">
-        <div className="callout-block p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-[16px] border border-[#BFD3EE] bg-gradient-to-br from-[#E8F0FA] via-[#F4F8FD] to-[#FEF4D4]/65 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
           <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#9B9A97]">
+            <p className="editorial-kicker text-azul">
               Práctica recomendada del Día {dayObj.day}
             </p>
-            <p className="text-[14px] text-[#37352F]">{dayObj.dailyChallenge}</p>
+            <p className="text-[15px] text-[#16233B] leading-relaxed">{dayObj.dailyChallenge}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -480,7 +516,7 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
               onClick={() => void handleCompleteDay()}
               className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-[13.5px] cursor-pointer disabled:opacity-50"
             >
-              <Check className="h-4 w-4" />
+              <Check className="h-4 w-4 text-[#F6C13B]" />
               <span>
                 {savingDay
                   ? 'Guardando...'
@@ -493,7 +529,7 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
         </div>
 
         {/* Clean Book-style Prev/Next Day Navigation */}
-        <div className="flex items-center justify-between gap-3 pt-1 text-[13px]">
+        <div className="flex items-center justify-between gap-3 pt-1 text-[13.5px]">
           {dayObj.day > 1 ? (
             <button
               type="button"
@@ -501,10 +537,10 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
                 onSelectDay(dayObj.day - 1);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1.5 cursor-pointer"
+              className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 cursor-pointer"
               title="Día anterior ([)"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5 text-azul" />
               <span>Día {dayObj.day - 1}</span>
               <kbd className="kbd-hint hidden sm:inline">[</kbd>
             </button>
@@ -519,21 +555,23 @@ export const DayCourseView: React.FC<DayCourseViewProps> = ({
                 onSelectDay(dayObj.day + 1);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 cursor-pointer"
+              className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 cursor-pointer"
               title="Día siguiente (])"
             >
               <span>Día {dayObj.day + 1}</span>
-              <kbd className="kbd-hint hidden sm:inline">]</kbd>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <kbd className="hidden sm:inline rounded-[4px] bg-white/15 px-1.5 py-0.5 text-[11px] font-normal text-[#F6C13B]">
+                ]
+              </kbd>
+              <ArrowRight className="h-3.5 w-3.5 text-[#F6C13B]" />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => onNavigateTab('roadmap')}
-              className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 cursor-pointer"
+              className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 cursor-pointer"
             >
               <span>Ver mapa completo</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#F6C13B]" />
             </button>
           )}
         </div>
