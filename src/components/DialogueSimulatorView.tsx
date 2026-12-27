@@ -37,6 +37,12 @@ export function DialogueSimulatorView({ startWithTutor = false }: { startWithTut
   const [activeScenario, setActiveScenario] = useState<DialogueScenario>(
     courseData.dialogueScenarios[0]
   );
+
+  useEffect(() => {
+    if (startWithTutor) {
+      setTutorScene((prev) => prev ?? activeScenario);
+    }
+  }, [startWithTutor, activeScenario]);
   const [turnIndex, setTurnIndex] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<DialogueChoice | null>(null);
   const [history, setHistory] = useState<

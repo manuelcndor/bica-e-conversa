@@ -111,3 +111,14 @@ it('marks an unchanged sentence as correct', async () => {
   provider.mockResolvedValueOnce(generated({ ...answer, correction: turn.message }));
   expect((await (await post()).json()).correction).toBe('');
 });
+
+it('accepts a case-insensitive Bearer authorization scheme', async () => {
+  await listen();
+  provider.mockResolvedValueOnce(generated(answer));
+  const res = await client(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'bearer session' },
+    body: JSON.stringify(turn),
+  });
+  expect(res.status).toBe(200);
+});

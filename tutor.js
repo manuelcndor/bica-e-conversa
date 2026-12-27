@@ -15,10 +15,11 @@ async function verifiedUser(token) {
     audience: firebase.projectId,
     issuer: `https://securetoken.google.com/${firebase.projectId}`,
     requiredClaims: ['exp', 'iat', 'sub', 'auth_time'],
+    clockTolerance: 60,
   });
   const now = Date.now() / 1000;
-  if (!payload.sub || payload.sub.length > 128 || payload.iat > now ||
-      typeof payload.auth_time !== 'number' || payload.auth_time > now ||
+  if (!payload.sub || payload.sub.length > 128 || payload.iat > now + 60 ||
+      typeof payload.auth_time !== 'number' || payload.auth_time > now + 60 ||
       payload.firebase?.sign_in_provider !== 'google.com' || payload.email_verified !== true) {
     throw new Error('Invalid identity');
   }
@@ -129,7 +130,7 @@ export function createTutor(env, verify = verifiedUser) {
   app.get('/', (_req, res) => res.json({ enabled }));
   app.post('/', express.json({ limit: '16kb', inflate: false }), async (req, res) => {
     if (!enabled) return res.sendStatus(503);
-    const token = /^Bearer (\S+)$/.exec(req.get('Authorization') ?? '')?.[1];
+    const token = /^Bearer\s+(\S+)$/i.exec(req.get('Authorization') ?? '')?.[1];
     if (!token) return res.sendStatus(401);
     const turn = parseTurn(req.body);
     if (!turn) return res.sendStatus(400);
@@ -149,7 +150,10 @@ export function createTutor(env, verify = verifiedUser) {
     busy = true;
     attempts.push(now);
     const controller = new AbortController();
-    res.once('close', () => controller.abort());
+    const onClose = () => {
+      if (!res.writableEnded) controller.abort();
+    };
+    res.once('close', onClose);
     try {
       const result = await askTeacher(key, turn, AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]));
       if (!result) {
@@ -158,8 +162,9 @@ export function createTutor(env, verify = verifiedUser) {
       }
       res.json(result);
     } catch {
-      if (!res.destroyed) res.sendStatus(502);
+      if (!res.destroyed && !res.writableEnded) res.sendStatus(502);
     } finally {
+      res.off('close', onClose);
       busy = false;
     }
   });

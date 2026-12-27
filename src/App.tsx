@@ -141,8 +141,28 @@ const AppShell: React.FC = () => {
       ? 'Guía cultural y modismos'
       : 'Mi cuaderno de frases';
 
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === '#profesor') {
+        stopCurrentAudio();
+        setOpenTutor(true);
+        setActiveTab('dialogues');
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const clearProfesorHash = useCallback(() => {
+    if (window.location.hash === '#profesor') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
+
   const selectDay = useCallback((day: number) => {
     stopCurrentAudio();
+    clearProfesorHash();
     const target = courseData.days.find((d) => d.day === day);
     setOpenTutor(false);
     setSelectedDay(day);
@@ -152,15 +172,16 @@ const AppShell: React.FC = () => {
     setActiveTab('plan');
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0 });
-  }, []);
+  }, [clearProfesorHash]);
 
   const selectTool = useCallback((tab: TabKey) => {
     stopCurrentAudio();
+    clearProfesorHash();
     setOpenTutor(false);
     setActiveTab(tab);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0 });
-  }, []);
+  }, [clearProfesorHash]);
 
   const toggleSidebarWeek = (weekNum: number) => {
     setOpenWeeks((prev) => ({ ...prev, [weekNum]: !prev[weekNum] }));
