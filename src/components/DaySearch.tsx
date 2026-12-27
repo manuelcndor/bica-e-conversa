@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { courseData } from '../data/curriculum';
 import type { LessonProgressDoc } from '../data/types';
@@ -42,28 +43,31 @@ export function DaySearch({ onSelectDay }: { onSelectDay: (day: number) => void 
       event.preventDefault();
       if (matches.length) jump(matches[0].day.day);
     }}>
-      <input
-        type="search"
-        aria-label="Buscar día o tema en todo el curso"
-        placeholder="Buscar día o tema · 24, bica, Aveiro…"
-        className="w-full rounded-[6px] border border-[#E9E9E7] px-3 py-2 text-sm focus:outline-[#37352F]"
-        value={query}
-        onChange={event => setQuery(event.target.value)}
-        onKeyDown={event => { if (event.key === 'Escape') setQuery(''); }}
-      />
-      <p role="status" className="text-xs text-[#6F6E69] empty:hidden mt-2">
+      <div className="relative">
+        <Search aria-hidden="true" className="absolute top-1/2 -translate-y-1/2 left-3.5 h-4 w-4 text-azul/70 pointer-events-none" />
+        <input
+          type="search"
+          aria-label="Buscar día o tema en todo el curso"
+          placeholder="Buscar día o tema…"
+          className="w-full rounded-[11px] border border-[#DDD0B6] bg-[#FAF5EB]/70 pl-10 pr-3.5 py-2.5 text-[15px] text-[#16233B] placeholder:text-[#8A8172] focus:bg-[#FFFDF8] focus:border-[#13468F] focus:outline-none transition"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Escape') setQuery(''); }}
+        />
+      </div>
+      <p role="status" className="text-xs text-[#5F5A4F] empty:hidden mt-2">
         {term && (matches.length
           ? `${matches.length} ${matches.length === 1 ? 'resultado' : 'resultados'} en el curso`
           : 'Sin resultados. Prueba otro tema o un día del 1 al 60.')}
       </p>
       {matches.length > 0 && (
-        <ul className="max-h-64 overflow-y-auto divide-y divide-[#E9E9E7]">
+        <ul className="mt-2 max-h-64 overflow-y-auto rounded-[11px] border border-[#E4D8BF] bg-[#FFFDF8] divide-y divide-[#EFE6D4] shadow-md">
           {matches.map(({ day, preview }) => (
             <li key={day.day}>
               <button type="button" onClick={() => jump(day.day)}
-                className="w-full text-left px-2 py-2 hover:bg-[#F7F6F3] focus-visible:outline-offset-[-2px] text-sm cursor-pointer">
-                <span className="font-medium">Día {day.day} · {day.title}</span>
-                {preview && <span className="block truncate text-xs text-[#6F6E69]">{preview}</span>}
+                className="w-full text-left px-3.5 py-2.5 hover:bg-[#FAF5EB] focus-visible:outline-offset-[-2px] text-sm cursor-pointer transition">
+                <span className="font-semibold text-[#16233B]">Día {day.day} · {day.title}</span>
+                {preview && <span className="block truncate text-xs text-[#5F5A4F] mt-0.5">{preview}</span>}
               </button>
             </li>
           ))}

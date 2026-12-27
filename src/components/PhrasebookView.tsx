@@ -52,13 +52,13 @@ export const PhrasebookView: React.FC = () => {
   const [gradeError, setGradeError] = useState(false);
   const flashcardDeck = useMemo(() => {
     if (!roundKeys) return filteredPhrases;
-    const byKey = new Map(savedPhrases.map(p => [p.phraseKey, p]));
-    return roundKeys.flatMap(key => byKey.get(key) ?? []);
+    const byKey = new Map(savedPhrases.map((p) => [p.phraseKey, p]));
+    return roundKeys.flatMap((key) => byKey.get(key) ?? []);
   }, [roundKeys, filteredPhrases, savedPhrases]);
 
   function startRound(phrases: SavedPhraseDoc[]) {
     stopCurrentAudio();
-    setRoundKeys(phrases.length ? phrases.map(p => p.phraseKey) : null);
+    setRoundKeys(phrases.length ? phrases.map((p) => p.phraseKey) : null);
     setCardIndex(0);
     setFlipped(false);
     setGradeError(false);
@@ -67,26 +67,26 @@ export const PhrasebookView: React.FC = () => {
   // If the initial snapshot arrives after the learner opens Flashcards, start with that deck.
   useEffect(() => {
     if (subView === 'flashcards' && !roundKeys && filteredPhrases.length) {
-      setRoundKeys(filteredPhrases.map(p => p.phraseKey));
+      setRoundKeys(filteredPhrases.map((p) => p.phraseKey));
     }
   }, [subView, roundKeys, filteredPhrases]);
 
   const activeCard = flashcardDeck[cardIndex];
-  const missed = flashcardDeck.filter(p => p.mastery !== 'mastered');
+  const missed = flashcardDeck.filter((p) => p.mastery !== 'mastered');
 
   const goPrevCard = useCallback(() => {
     if (grading) return;
     stopCurrentAudio();
     setFlipped(false);
     setGradeError(false);
-    setCardIndex(i => Math.max(0, i - 1));
+    setCardIndex((i) => Math.max(0, i - 1));
   }, [grading]);
 
   const goNextCard = useCallback(() => {
     stopCurrentAudio();
     setFlipped(false);
     setGradeError(false);
-    setCardIndex(i => i + 1);
+    setCardIndex((i) => i + 1);
   }, []);
 
   const handleToggleMasteryCard = useCallback(async () => {
@@ -161,126 +161,138 @@ export const PhrasebookView: React.FC = () => {
   const showPortugueseFace = showingPortugueseFront ? !flipped : flipped;
 
   return (
-    <article className="space-y-8 pb-16">
-      <header className="space-y-4">
-        <div className="space-y-2">
-          <h1 className="doc-h1">Mi cuaderno de frases</h1>
-          <p className="text-[17px] text-[#6F6E69] leading-relaxed">
-            Frases guardadas para repasar antes de ver a tus amigos, tarjetas activas y registro de
-            simulaciones.
-          </p>
-        </div>
+    <article className="space-y-7 pb-20">
+      <header className="lisboa-card overflow-hidden">
+        <div className="azulejo-frieze" aria-hidden="true" />
+        <div className="p-5 sm:p-7 space-y-5">
+          <div className="space-y-1.5">
+            <p className="editorial-kicker">Repaso personal y tarjetas activas</p>
+            <h1 className="doc-h1">Mi cuaderno de frases</h1>
+            <p className="text-[16.5px] text-[#5F5A4F] leading-relaxed">
+              Frases guardadas para repasar antes de ver a tus amigos, tarjetas activas y registro de
+              simulaciones.
+            </p>
+          </div>
 
-        <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#6F6E69]">
-          <div>
-            Guardadas: <strong className="text-[#1A1A1A]">{savedPhrases.length}</strong>
-          </div>
-          <div>
-            En repaso: <strong className="text-[#855E14]">{learningCount}</strong>
-          </div>
-          <div>
-            Dominadas: <strong className="text-[#2B6338]">{masteredCount}</strong>
-          </div>
-          <div>
-            Charlas completadas:{' '}
-            <strong className="text-[#1A1A1A]">{dialogueAttempts.length}</strong>
-          </div>
-          {!user && (
-            <button
-              type="button"
-              onClick={() => void signIn()}
-              className="text-[#2383E2] font-medium hover:underline cursor-pointer"
+          <dl className="flex flex-wrap items-center gap-2 text-[12.5px]">
+            <div className="rounded-full bg-[#FAF5EB] border border-[#E4D8BF] px-3 py-1 text-[#5F5A4F]">
+              Guardadas: <strong className="text-[#16233B]">{savedPhrases.length}</strong>
+            </div>
+            <div className="rounded-full bg-[#FEF4D4] border border-[#EDD184] px-3 py-1 text-[#855307]">
+              En repaso: <strong>{learningCount}</strong>
+            </div>
+            <div className="rounded-full bg-[#E7F2EA] border border-[#BBDCC4] px-3 py-1 text-[#26613E]">
+              Dominadas: <strong>{masteredCount}</strong>
+            </div>
+            <div className="rounded-full bg-[#E8F0FA] border border-[#C6DAF3] px-3 py-1 text-azul">
+              Charlas completadas: <strong>{dialogueAttempts.length}</strong>
+            </div>
+            {!user && (
+              <button
+                type="button"
+                onClick={() => void signIn()}
+                className="text-azul font-semibold hover:underline cursor-pointer ml-1"
+              >
+                Iniciar sesión con Google para sincronizar
+              </button>
+            )}
+          </dl>
+
+          {/* Segmented Tabs */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Secciones del cuaderno"
+              className="inline-flex flex-wrap items-center gap-1 rounded-[11px] bg-[#F3ECDD] p-1 border border-[#E5DAC2]"
             >
-              Iniciar sesión con Google para sincronizar
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subView === 'list'}
+                onClick={() => setSubView('list')}
+                className={`rounded-[8px] px-3.5 py-1.5 text-[14px] font-semibold transition cursor-pointer ${
+                  subView === 'list'
+                    ? 'bg-[#13468F] text-[#FFFDF8] shadow-xs'
+                    : 'text-[#5F5A4F] hover:text-[#16233B]'
+                }`}
+              >
+                Frases ({savedPhrases.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                disabled={grading}
+                aria-selected={subView === 'flashcards'}
+                onClick={() => {
+                  setSubView('flashcards');
+                  startRound(filteredPhrases);
+                }}
+                className={`rounded-[8px] px-3.5 py-1.5 text-[14px] font-semibold transition cursor-pointer ${
+                  subView === 'flashcards'
+                    ? 'bg-[#13468F] text-[#FFFDF8] shadow-xs'
+                    : 'text-[#5F5A4F] hover:text-[#16233B]'
+                }`}
+              >
+                Flashcards
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subView === 'new'}
+                onClick={() => setSubView('new')}
+                className={`rounded-[8px] px-3.5 py-1.5 inline-flex items-center gap-1 text-[14px] font-semibold transition cursor-pointer ${
+                  subView === 'new'
+                    ? 'bg-[#13468F] text-[#FFFDF8] shadow-xs'
+                    : 'text-[#5F5A4F] hover:text-[#16233B]'
+                }`}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Añadir nota</span>
+              </button>
+            </div>
+
+            {subView !== 'new' && savedPhrases.length > 0 && (
+              <button
+                type="button"
+                disabled={grading}
+                aria-pressed={onlyLearning}
+                onClick={() => {
+                  setOnlyLearning(!onlyLearning);
+                  if (subView === 'flashcards') {
+                    startRound(
+                      onlyLearning
+                        ? savedPhrases
+                        : savedPhrases.filter((p) => p.mastery === 'learning')
+                    );
+                  }
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-[9px] border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  onlyLearning
+                    ? 'bg-[#FEF4D4] border-[#E5A317] text-[#855307]'
+                    : 'bg-[#FFFDF8] border-[#D4C6AB] text-[#5F5A4F] hover:bg-[#F3ECDD] hover:text-[#16233B]'
+                }`}
+              >
+                <span>Solo en repaso ({learningCount})</span>
+              </button>
+            )}
+          </div>
+
+          {subView === 'list' && filteredPhrases.length > 0 && (
+            <CopyPhrasebook phrases={filteredPhrases} />
           )}
-        </dl>
-
-        {/* Notion Underline Sub-tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9E9E7]">
-          <div role="tablist" aria-label="Secciones del cuaderno" className="flex items-center gap-6">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={subView === 'list'}
-              onClick={() => setSubView('list')}
-              className={`pb-2.5 text-[14px] font-medium border-b-2 -mb-px transition cursor-pointer ${
-                subView === 'list'
-                  ? 'border-[#1A1A1A] text-[#1A1A1A]'
-                  : 'border-transparent text-[#787774] hover:text-[#1A1A1A]'
-              }`}
-            >
-              Frases ({savedPhrases.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              disabled={grading}
-              aria-selected={subView === 'flashcards'}
-              onClick={() => {
-                setSubView('flashcards');
-                startRound(filteredPhrases);
-              }}
-              className={`pb-2.5 text-[14px] font-medium border-b-2 -mb-px transition cursor-pointer ${
-                subView === 'flashcards'
-                  ? 'border-[#1A1A1A] text-[#1A1A1A]'
-                  : 'border-transparent text-[#787774] hover:text-[#1A1A1A]'
-              }`}
-            >
-              Flashcards
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={subView === 'new'}
-              onClick={() => setSubView('new')}
-              className={`pb-2.5 inline-flex items-center gap-1 text-[14px] font-medium border-b-2 -mb-px transition cursor-pointer ${
-                subView === 'new'
-                  ? 'border-[#1A1A1A] text-[#1A1A1A]'
-                  : 'border-transparent text-[#787774] hover:text-[#1A1A1A]'
-              }`}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Añadir nota</span>
-            </button>
-          </div>
-
-          {subView !== 'new' && savedPhrases.length > 0 && (
-            <button
-              type="button"
-              disabled={grading}
-              aria-pressed={onlyLearning}
-              onClick={() => {
-                setOnlyLearning(!onlyLearning);
-                if (subView === 'flashcards') {
-                  startRound(onlyLearning ? savedPhrases : savedPhrases.filter(p => p.mastery === 'learning'));
-                }
-              }}
-              className={`mb-2 inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                onlyLearning
-                  ? 'bg-[#FBF3DB] border-[#E7D39B] text-[#855E14]'
-                  : 'bg-white border-[#E3E2DF] text-[#6F6E69] hover:bg-[#F7F6F3] hover:text-[#1A1A1A]'
-              }`}
-            >
-              <span>Solo en repaso ({learningCount})</span>
-            </button>
-          )}
         </div>
-        {subView === 'list' && filteredPhrases.length > 0 && (
-          <CopyPhrasebook phrases={filteredPhrases} />
-        )}
       </header>
 
       {subView === 'flashcards' && (
         <section className="max-w-xl space-y-5">
           {activeCard ? (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B9A97]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F5A4F]">
                 <div className="flex items-center gap-2.5">
-                  <span className="tabular-nums text-[#37352F]">
+                  <span className="tabular-nums font-bold rounded-full bg-[#E8F0FA] px-2.5 py-0.5 text-azul">
                     {cardIndex + 1} / {flashcardDeck.length}
                   </span>
-                  <span>{activeCard.category}</span>
+                  <span className="font-medium">{activeCard.category}</span>
                 </div>
 
                 <button
@@ -289,35 +301,39 @@ export const PhrasebookView: React.FC = () => {
                     setDirection((d) => (d === 'es-pt' ? 'pt-es' : 'es-pt'));
                     setFlipped(false);
                   }}
-                  className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-xs cursor-pointer"
+                  className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1 text-xs cursor-pointer"
                   title="Cambiar dirección de la tarjeta"
                 >
-                  <ArrowLeftRight className="h-3 w-3" />
+                  <ArrowLeftRight className="h-3 w-3 text-azul" />
                   <span>{direction === 'es-pt' ? 'ES → PT-PT' : 'PT-PT → ES'}</span>
                 </button>
               </div>
 
               <div
                 onClick={() => setFlipped((f) => !f)}
-                className="min-h-[224px] rounded-[8px] border border-[#E3E2DF] bg-[#FAFAFA] hover:bg-[#F7F6F3] p-8 flex flex-col items-center justify-center text-center gap-3 cursor-pointer transition select-none"
+                className={`min-h-[246px] rounded-[18px] border-2 p-8 flex flex-col items-center justify-center text-center gap-3.5 cursor-pointer transition select-none shadow-[0_14px_30px_-20px_rgba(19,70,143,0.3)] ${
+                  showPortugueseFace
+                    ? 'border-[#13468F]/45 bg-gradient-to-br from-[#FFFDF8] to-[#E8F0FA]/70'
+                    : 'border-[#E5A317]/55 bg-gradient-to-br from-[#FFFDF8] to-[#FEF4D4]/55'
+                }`}
               >
                 {!showPortugueseFace ? (
                   <>
-                    <span className="text-xs text-[#9B9A97]">
+                    <span className="editorial-kicker text-[#855307]">
                       {!flipped
                         ? 'Español — clic o Espacio para ver en portugués de Portugal'
                         : 'Español'}
                     </span>
-                    <p className="text-[21px] font-semibold text-[#1A1A1A] leading-snug">
+                    <p className="font-serif text-[23px] font-semibold text-[#16233B] leading-snug">
                       {activeCard.esMeaning}
                     </p>
                     {activeCard.personalNote && (
-                      <p className="text-[13px] text-[#787774]">{activeCard.personalNote}</p>
+                      <p className="text-[13.5px] text-[#5F5A4F]">{activeCard.personalNote}</p>
                     )}
                   </>
                 ) : (
                   <>
-                    <span className="text-xs text-[#2B6338] font-medium">
+                    <span className="editorial-kicker text-azul">
                       {!flipped
                         ? 'Português de Portugal — clic o Espacio para ver en español'
                         : 'Português de Portugal'}
@@ -326,7 +342,7 @@ export const PhrasebookView: React.FC = () => {
                       <PortugueseText text={activeCard.ptPt} />
                     </p>
                     {activeCard.pronunciationTip && (
-                      <p className="text-sm text-[#6F6E69]">
+                      <p className="text-sm font-medium text-azul/85">
                         {activeCard.pronunciationTip}
                       </p>
                     )}
@@ -339,7 +355,7 @@ export const PhrasebookView: React.FC = () => {
                   type="button"
                   disabled={grading || cardIndex === 0}
                   onClick={goPrevCard}
-                  className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs cursor-pointer"
+                  className="btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs cursor-pointer disabled:opacity-45"
                   aria-label="Tarjeta anterior"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
@@ -351,7 +367,7 @@ export const PhrasebookView: React.FC = () => {
                   onClick={() => setFlipped((f) => !f)}
                   className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
                 >
-                  <RotateCw className="h-3.5 w-3.5" />
+                  <RotateCw className="h-3.5 w-3.5 text-azul" />
                   <span>Voltear</span>
                 </button>
 
@@ -366,7 +382,7 @@ export const PhrasebookView: React.FC = () => {
                     onClick={() => void handleToggleMasteryCard()}
                     className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
                   >
-                    <Check className="h-3.5 w-3.5 text-[#2B6338]" />
+                    <Check className="h-3.5 w-3.5 text-[#26613E]" />
                     <span>
                       {activeCard.mastery === 'mastered' ? 'Volver a repasar' : 'Marcar dominada'}
                     </span>
@@ -377,18 +393,23 @@ export const PhrasebookView: React.FC = () => {
                   type="button"
                   disabled={grading}
                   onClick={goNextCard}
-                  className="btn-primary inline-flex items-center gap-1 px-3.5 py-1.5 text-xs cursor-pointer ml-auto"
+                  className="btn-primary inline-flex items-center gap-1 px-4 py-1.5 text-xs cursor-pointer ml-auto"
                 >
                   <span>{cardIndex + 1 === flashcardDeck.length ? 'Terminar' : 'Siguiente'}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[#F6C13B]" />
                 </button>
               </div>
 
-              {gradeError && <p role="alert">No se pudo guardar el cambio. Vuelve a intentarlo.</p>}
-              <p className="text-xs text-[#6F6E69]">
-                Al avanzar sin marcar, la frase sigue {activeCard.mastery === 'mastered' ? 'dominada' : 'en repaso'}.
+              {gradeError && (
+                <p role="alert" className="text-sm text-[#A4381C]">
+                  No se pudo guardar el cambio. Vuelve a intentarlo.
+                </p>
+              )}
+              <p className="text-xs text-[#5F5A4F]">
+                Al avanzar sin marcar, la frase sigue{' '}
+                {activeCard.mastery === 'mastered' ? 'dominada' : 'en repaso'}.
               </p>
-              <div className="hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#9B9A97] pt-1">
+              <div className="hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#8A8172] pt-1">
                 <span>
                   <kbd className="kbd-hint">Espacio</kbd> voltear
                 </span>
@@ -406,50 +427,59 @@ export const PhrasebookView: React.FC = () => {
               </div>
             </>
           ) : flashcardDeck.length > 0 ? (
-            <div className="space-y-3 border-y border-[#E9E9E7] py-5">
-              <h2 className="doc-h2 text-lg">Ronda terminada</h2>
-              <p role="status" className="text-sm">
+            <div className="lisboa-card p-6 space-y-3.5">
+              <h2 className="doc-h2 text-[22px]">Ronda terminada</h2>
+              <p role="status" className="text-sm text-[#4F4B42]">
                 Dominadas: {flashcardDeck.length - missed.length} · En repaso: {missed.length}
               </p>
               <div className="flex flex-wrap gap-2">
                 {missed.length > 0 && (
-                  <button type="button" className="btn-primary px-3 py-2 text-sm cursor-pointer"
-                    onClick={() => startRound(missed)}>
+                  <button
+                    type="button"
+                    className="btn-primary px-4 py-2 text-sm cursor-pointer"
+                    onClick={() => startRound(missed)}
+                  >
                     Repasar solo las falladas
                   </button>
                 )}
-                <button type="button" className="btn-secondary px-3 py-2 text-sm cursor-pointer"
-                  onClick={() => startRound(flashcardDeck)}>
+                <button
+                  type="button"
+                  className="btn-secondary px-4 py-2 text-sm cursor-pointer"
+                  onClick={() => startRound(flashcardDeck)}
+                >
                   Repetir ronda
                 </button>
               </div>
             </div>
           ) : savedPhrases.length > 0 && onlyLearning ? (
-            <div className="callout-block p-6 space-y-3 text-[14px] text-[#5D5B54]">
-              <p className="font-medium text-[#1A1A1A]">
+            <div className="lisboa-card p-6 space-y-3 text-[14.5px] text-[#4F4B42]">
+              <p className="font-semibold text-[#16233B]">
                 Ya marcaste todas tus frases como dominadas.
               </p>
               <button
                 type="button"
-                onClick={() => { setOnlyLearning(false); startRound(savedPhrases); }}
-                className="btn-secondary px-3 py-1.5 text-xs cursor-pointer"
+                onClick={() => {
+                  setOnlyLearning(false);
+                  startRound(savedPhrases);
+                }}
+                className="btn-secondary px-3.5 py-1.5 text-xs cursor-pointer"
               >
                 Repasar todas ({savedPhrases.length})
               </button>
             </div>
           ) : (
-            <p className="text-[14px] text-[#787774]">
+            <div className="lisboa-card p-6 text-[14.5px] text-[#5F5A4F]">
               Guarda primero algunas frases desde las lecciones o la Guía Cultural para repasarlas en
               modo Flashcards.
-            </p>
+            </div>
           )}
         </section>
       )}
 
       {subView === 'new' && (
-        <form onSubmit={(e) => void handleAdd(e)} className="max-w-lg space-y-4">
+        <form onSubmit={(e) => void handleAdd(e)} className="lisboa-card p-6 max-w-lg space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="phrase-pt" className="block text-xs font-medium text-[#6F6E69]">
+            <label htmlFor="phrase-pt" className="block text-xs font-semibold text-[#5F5A4F]">
               Frase en portugués de Portugal *
             </label>
             <input
@@ -460,12 +490,12 @@ export const PhrasebookView: React.FC = () => {
               value={ptPt}
               onChange={(e) => setPtPt(e.target.value)}
               placeholder="Ej: Que saudades de comer ovos moles!"
-              className="w-full h-10 rounded-[6px] border border-[#D3D1CB] px-3 text-[14px] text-[#1A1A1A] focus:border-[#2383E2] focus:outline-none"
+              className="w-full h-10 rounded-[10px] border border-[#D4C6AB] bg-[#FAF5EB]/70 px-3.5 text-[14.5px] text-[#16233B] focus:bg-[#FFFDF8] focus:border-[#13468F] focus:outline-none"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="phrase-es" className="block text-xs font-medium text-[#6F6E69]">
+            <label htmlFor="phrase-es" className="block text-xs font-semibold text-[#5F5A4F]">
               Significado en español *
             </label>
             <input
@@ -476,13 +506,13 @@ export const PhrasebookView: React.FC = () => {
               value={esMeaning}
               onChange={(e) => setEsMeaning(e.target.value)}
               placeholder="Ej: Qué ganas de comer ovos moles"
-              className="w-full h-10 rounded-[6px] border border-[#D3D1CB] px-3 text-[14px] text-[#1A1A1A] focus:border-[#2383E2] focus:outline-none"
+              className="w-full h-10 rounded-[10px] border border-[#D4C6AB] bg-[#FAF5EB]/70 px-3.5 text-[14.5px] text-[#16233B] focus:bg-[#FFFDF8] focus:border-[#13468F] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="phrase-cat" className="block text-xs font-medium text-[#6F6E69]">
+              <label htmlFor="phrase-cat" className="block text-xs font-semibold text-[#5F5A4F]">
                 Categoría
               </label>
               <input
@@ -491,12 +521,12 @@ export const PhrasebookView: React.FC = () => {
                 maxLength={60}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full h-10 rounded-[6px] border border-[#D3D1CB] px-3 text-[14px] text-[#1A1A1A] focus:border-[#2383E2] focus:outline-none"
+                className="w-full h-10 rounded-[10px] border border-[#D4C6AB] bg-[#FAF5EB]/70 px-3.5 text-[14.5px] text-[#16233B] focus:bg-[#FFFDF8] focus:border-[#13468F] focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="phrase-tip" className="block text-xs font-medium text-[#6F6E69]">
+              <label htmlFor="phrase-tip" className="block text-xs font-semibold text-[#5F5A4F]">
                 Guía de pronunciación (opcional)
               </label>
               <input
@@ -506,13 +536,13 @@ export const PhrasebookView: React.FC = () => {
                 value={pronunciationTip}
                 onChange={(e) => setPronunciationTip(e.target.value)}
                 placeholder="saudád'sh d' kumêr óvuzh mól'sh"
-                className="w-full h-10 rounded-[6px] border border-[#D3D1CB] px-3 text-[14px] text-[#1A1A1A] focus:border-[#2383E2] focus:outline-none"
+                className="w-full h-10 rounded-[10px] border border-[#D4C6AB] bg-[#FAF5EB]/70 px-3.5 text-[14.5px] text-[#16233B] focus:bg-[#FFFDF8] focus:border-[#13468F] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="phrase-note" className="block text-xs font-medium text-[#6F6E69]">
+            <label htmlFor="phrase-note" className="block text-xs font-semibold text-[#5F5A4F]">
               Nota personal (opcional)
             </label>
             <textarea
@@ -522,14 +552,14 @@ export const PhrasebookView: React.FC = () => {
               value={personalNote}
               onChange={(e) => setPersonalNote(e.target.value)}
               placeholder="Contexto para recordar cuándo usarla"
-              className="w-full rounded-[6px] border border-[#D3D1CB] p-3 text-[14px] text-[#1A1A1A] focus:border-[#2383E2] focus:outline-none"
+              className="w-full rounded-[10px] border border-[#D4C6AB] bg-[#FAF5EB]/70 p-3 text-[14.5px] text-[#16233B] focus:bg-[#FFFDF8] focus:border-[#13468F] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="btn-primary px-4 py-2 text-[13.5px] cursor-pointer disabled:opacity-50"
+            className="btn-primary px-5 py-2.5 text-[14px] cursor-pointer disabled:opacity-50"
           >
             {submitting ? 'Guardando...' : 'Guardar en Mi cuaderno'}
           </button>
@@ -537,46 +567,46 @@ export const PhrasebookView: React.FC = () => {
       )}
 
       {subView === 'list' && (
-        <div className="space-y-10">
+        <div className="space-y-8">
           <section>
             {savedPhrases.length === 0 ? (
-              <div className="callout-block p-6 text-[14px] text-[#6F6E69] space-y-2">
-                <p className="font-medium text-[#1A1A1A]">Tu cuaderno todavía está vacío.</p>
+              <div className="lisboa-card p-6 text-[14.5px] text-[#5F5A4F] space-y-2">
+                <p className="font-semibold text-[#16233B]">Tu cuaderno todavía está vacío.</p>
                 <p>
                   Pulsa el icono de marcador en cualquier frase del curso o de la Guía Cultural, o
                   añade tu propia nota arriba.
                 </p>
               </div>
             ) : filteredPhrases.length === 0 ? (
-              <div className="callout-block p-6 text-[14px] text-[#6F6E69] space-y-3">
-                <p className="font-medium text-[#1A1A1A]">
+              <div className="lisboa-card p-6 text-[14.5px] text-[#5F5A4F] space-y-3">
+                <p className="font-semibold text-[#16233B]">
                   No quedan frases pendientes de repaso.
                 </p>
                 <button
                   type="button"
                   onClick={() => setOnlyLearning(false)}
-                  className="btn-secondary px-3 py-1.5 text-xs cursor-pointer"
+                  className="btn-secondary px-3.5 py-1.5 text-xs cursor-pointer"
                 >
                   Mostrar todas ({savedPhrases.length})
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-[#E9E9E7] border-b border-[#E9E9E7]">
+              <div className="space-y-3">
                 {filteredPhrases.map((p) => (
                   <div
                     key={p.id || p.phraseKey}
-                    className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                    className="lisboa-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                   >
-                    <div className="space-y-1 flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-[4px] bg-[#F1F1EF] px-1.5 py-0.5 text-[11px] font-medium text-[#5D5B54]">
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-[#F3ECDD] px-2.5 py-0.5 text-[11px] font-semibold text-[#4F4B42]">
                           {p.category}
                         </span>
                         <span
-                          className={`rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                             p.mastery === 'mastered'
-                              ? 'bg-[#EDF3EC] text-[#2B6338]'
-                              : 'bg-[#FBF3DB] text-[#855E14]'
+                              ? 'bg-[#E7F2EA] text-[#26613E]'
+                              : 'bg-[#FEF4D4] text-[#855307]'
                           }`}
                         >
                           {p.mastery === 'mastered' ? 'Dominada' : 'En repaso'}
@@ -585,14 +615,12 @@ export const PhrasebookView: React.FC = () => {
                       <p className="phrase phrase-compact">
                         <PortugueseText text={p.ptPt} />
                       </p>
-                      <p className="text-[14px] text-[#5D5B54]">{p.esMeaning}</p>
+                      <p className="text-[14.5px] text-[#4F4B42]">{p.esMeaning}</p>
                       {p.pronunciationTip && (
-                        <p className="text-sm text-[#6F6E69]">
-                          {p.pronunciationTip}
-                        </p>
+                        <p className="text-sm text-azul/85 font-medium">{p.pronunciationTip}</p>
                       )}
                       {p.personalNote && (
-                        <p className="text-[13px] italic text-[#787774]">{p.personalNote}</p>
+                        <p className="text-[13px] italic text-[#6B6457]">{p.personalNote}</p>
                       )}
                     </div>
 
@@ -610,13 +638,13 @@ export const PhrasebookView: React.FC = () => {
                             }
                             className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer"
                           >
-                            <Check className="h-3.5 w-3.5" />
+                            <Check className="h-3.5 w-3.5 text-[#26613E]" />
                             <span>{p.mastery === 'mastered' ? 'Repasar' : 'Dominada'}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => void deleteSavedPhrase(p.id!)}
-                            className="btn-ghost p-1.5 text-[#9B9A97] hover:text-[#9F2F2D] cursor-pointer"
+                            className="btn-ghost p-1.5 text-[#8A8172] hover:text-[#C4532D] cursor-pointer"
                             title="Eliminar"
                             aria-label="Eliminar frase"
                           >
@@ -632,21 +660,21 @@ export const PhrasebookView: React.FC = () => {
           </section>
 
           {dialogueAttempts.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="doc-h2 text-[21px]">Historial de charlas</h2>
-              <div className="divide-y divide-[#E9E9E7] border-y border-[#E9E9E7]">
+            <section className="lisboa-card p-5 sm:p-6 space-y-3">
+              <h2 className="doc-h2 text-[22px]">Historial de charlas</h2>
+              <div className="divide-y divide-[#EFE6D4]">
                 {dialogueAttempts.slice(0, 8).map((a) => (
                   <div
                     key={a.id || a.completedAt}
-                    className="py-2.5 flex items-center justify-between gap-3 text-[13.5px]"
+                    className="py-2.5 flex items-center justify-between gap-3 text-[14px]"
                   >
                     <div>
-                      <span className="font-medium text-[#1A1A1A]">{a.scenarioTitle}</span>
-                      <span className="text-[#9B9A97] ml-2 text-xs">
+                      <span className="font-semibold text-[#16233B]">{a.scenarioTitle}</span>
+                      <span className="text-[#8A8172] ml-2 text-xs">
                         {a.perfectTurns}/{a.totalTurns} nativo
                       </span>
                     </div>
-                    <span className="tabular-nums text-xs font-medium text-[#1A1A1A]">
+                    <span className="tabular-nums rounded-full bg-[#E8F0FA] px-2.5 py-0.5 text-xs font-bold text-azul">
                       {a.score}%
                     </span>
                   </div>

@@ -1,4 +1,5 @@
 import express from 'express';
+import { createTutor } from './tutor.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,6 +9,8 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const port = Number(process.env.PORT) || 8080;
 const host = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
+
+app.use('/api/tutor', createTutor(process.env));
 
 const distDir = path.join(__dirname, 'dist');
 

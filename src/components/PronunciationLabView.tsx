@@ -8,11 +8,11 @@ import { PortugueseText } from './PortugueseText';
 import { playNativeAudio, stopCurrentAudio } from '../utils/audioEngine';
 
 const SEGMENT_CLASS: Record<string, string> = {
-  normal: 'text-[#1A1A1A]',
-  sh: 'bg-[#E7F3F8] text-[#1D5A8A] font-semibold px-[2px] rounded-[3px]',
-  mute: 'text-[#9F2F2D]/65 line-through decoration-[#9F2F2D]/50',
-  closed: 'bg-[#FBF3DB] text-[#855E14] font-semibold px-[2px] rounded-[3px]',
-  dry: 'bg-[#EDF3EC] text-[#2B6338] font-semibold px-[2px] rounded-[3px]',
+  normal: 'text-[#16233B]',
+  sh: 'bg-[#E8F0FA] text-[#13468F] font-semibold px-[3px] rounded-[4px]',
+  mute: 'text-[#C4532D]/75 line-through decoration-[#C4532D]/60',
+  closed: 'bg-[#FEF4D4] text-[#855307] font-semibold px-[3px] rounded-[4px]',
+  dry: 'bg-[#E7F2EA] text-[#26613E] font-semibold px-[3px] rounded-[4px]',
 };
 
 interface EarQuizItem {
@@ -151,60 +151,67 @@ export const PronunciationLabView: React.FC = () => {
     earScore.total > 0 ? Math.round((earScore.hits / earScore.total) * 100) : null;
 
   return (
-    <article className="space-y-8 pb-16">
-      <header className="space-y-4">
-        <div className="space-y-2">
-          <h1 className="doc-h1">
-            Laboratorio <span className="whitespace-nowrap">PT-BR → PT-PT</span>
-          </h1>
-          <p className="text-[17px] text-[#6F6E69] leading-relaxed">
-            Escucha el contraste real entre voces de Brasil y Lisboa, identifica qué vocales se reducen
-            y graba tu propia voz para ajustar el acento.
-          </p>
-        </div>
+    <article className="space-y-7 pb-20">
+      <header className="lisboa-card overflow-hidden">
+        <div className="azulejo-frieze" aria-hidden="true" />
+        <div className="p-5 sm:p-7 space-y-5">
+          <div className="space-y-1.5">
+            <p className="editorial-kicker">Ajuste fonético · Oído y voz</p>
+            <h1 className="doc-h1">
+              Laboratorio <span className="whitespace-nowrap">PT-BR → PT-PT</span>
+            </h1>
+            <p className="text-[16.5px] text-[#5F5A4F] leading-relaxed">
+              Escucha el contraste real entre voces de Brasil y Lisboa, identifica qué vocales se reducen
+              y graba tu propia voz para ajustar el acento.
+            </p>
+          </div>
 
-        {/* Underline Tabs (Notion style) */}
-        <div role="tablist" aria-label="Modos del laboratorio" className="flex items-center gap-6 border-b border-[#E9E9E7]">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'compare'}
-            onClick={() => {
-              stopCurrentAudio();
-              setMode('compare');
-            }}
-            className={`pb-2.5 text-[14px] font-medium border-b-2 -mb-px transition cursor-pointer ${
-              mode === 'compare'
-                ? 'border-[#1A1A1A] text-[#1A1A1A]'
-                : 'border-transparent text-[#787774] hover:text-[#1A1A1A]'
-            }`}
+          <div
+            role="tablist"
+            aria-label="Modos del laboratorio"
+            className="inline-flex flex-wrap items-center gap-1 rounded-[11px] bg-[#F3ECDD] p-1 border border-[#E5DAC2]"
           >
-            Comparador ({courseData.pronunciationPairs.length} reglas)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'ear'}
-            onClick={() => {
-              stopCurrentAudio();
-              setMode('ear');
-            }}
-            className={`pb-2.5 text-[14px] font-medium border-b-2 -mb-px transition cursor-pointer ${
-              mode === 'ear'
-                ? 'border-[#1A1A1A] text-[#1A1A1A]'
-                : 'border-transparent text-[#787774] hover:text-[#1A1A1A]'
-            }`}
-          >
-            Quiz ciego de oído
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'compare'}
+              onClick={() => {
+                stopCurrentAudio();
+                setMode('compare');
+              }}
+              className={`rounded-[8px] px-3.5 py-2 text-[14px] font-semibold transition cursor-pointer ${
+                mode === 'compare'
+                  ? 'bg-[#13468F] text-[#FFFDF8] shadow-xs'
+                  : 'text-[#5F5A4F] hover:text-[#16233B]'
+              }`}
+            >
+              Comparador ({courseData.pronunciationPairs.length} reglas)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'ear'}
+              onClick={() => {
+                stopCurrentAudio();
+                setMode('ear');
+              }}
+              className={`rounded-[8px] px-3.5 py-2 text-[14px] font-semibold transition cursor-pointer ${
+                mode === 'ear'
+                  ? 'bg-[#13468F] text-[#FFFDF8] shadow-xs'
+                  : 'text-[#5F5A4F] hover:text-[#16233B]'
+              }`}
+            >
+              Quiz ciego de oído
+            </button>
+          </div>
         </div>
       </header>
 
       {mode === 'compare' ? (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Compact Phonetic Legend */}
-          <div className="callout-block px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-[#5D5B54]">
-            <span className="font-semibold text-[#1A1A1A]">Claves visuales:</span>
+          <div className="callout-block px-4 py-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#4F4B42]">
+            <span className="font-bold text-[#16233B]">Claves visuales:</span>
             <span className="inline-flex items-center gap-1.5">
               <span className={SEGMENT_CLASS.sh}>s / z / j</span> SH o ZH lisboeta
             </span>
@@ -219,31 +226,29 @@ export const PronunciationLabView: React.FC = () => {
             </span>
           </div>
 
-          {/* Pairs separated by clean hairlines */}
-          <div className="divide-y divide-[#E9E9E7] border-t border-[#E9E9E7]">
+          {/* Porcelain Pronunciation Rule Cards */}
+          <div className="space-y-4">
             {courseData.pronunciationPairs.map((pair) => {
               const isPracticed = practicedDrills.has(pair.id);
               const isRecOpen = openRecorderId === pair.id;
 
               return (
-                <section key={pair.id} className="py-7 space-y-4">
+                <section key={pair.id} className="lisboa-card p-5 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <span className="text-xs font-medium text-[#787774]">
-                        {pair.ruleTag}
-                      </span>
-                      <h2 className="doc-h2 text-[19px]">{pair.title}</h2>
-                      <p className="text-[13.5px] text-[#6F6E69]">{pair.esMeaning}</p>
+                      <span className="editorial-kicker">{pair.ruleTag}</span>
+                      <h2 className="doc-h2 text-[21px]">{pair.title}</h2>
+                      <p className="text-[14px] text-[#5F5A4F]">{pair.esMeaning}</p>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => void markDrillPracticed(pair.id)}
                       aria-pressed={isPracticed}
-                      className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 rounded-[9px] border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                         isPracticed
-                          ? 'bg-[#EDF3EC] border-[#C5DEC8] text-[#2B6338]'
-                          : 'bg-white border-[#E3E2DF] text-[#6F6E69] hover:bg-[#F7F6F3] hover:text-[#1A1A1A]'
+                          ? 'bg-[#E7F2EA] border-[#B6D7C0] text-[#26613E]'
+                          : 'bg-[#FFFDF8] border-[#D4C6AB] text-[#5F5A4F] hover:bg-[#F3ECDD] hover:text-[#16233B]'
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" />
@@ -260,26 +265,22 @@ export const PronunciationLabView: React.FC = () => {
                         </span>
                       ))}
                     </p>
-                    <p className="text-[13.5px] font-medium text-[#1D5A8A]">
+                    <p className="text-[14px] font-semibold text-azul">
                       {pair.spanishArticulation}
                     </p>
                   </div>
 
-                  {/* Clean Two-Column Comparison Table (No nested colored cards) */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 border border-[#E9E9E7] rounded-[6px] divide-y md:divide-y-0 md:divide-x divide-[#E9E9E7]">
-                    <div className="p-4 space-y-2.5">
+                  {/* Side-by-side Brasil vs Lisboa Contrast */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="rounded-[12px] border border-[#CFE2D4] bg-[#F2F8F4] p-4 space-y-2.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#2B6338]">
-                          Brasil (PT-BR)
-                        </span>
-                        <span className="text-[#9B9A97]">António</span>
+                        <span className="font-bold text-[#26613E]">Brasil (PT-BR)</span>
+                        <span className="text-[#5F5A4F]">António</span>
                       </div>
                       <p className="phrase phrase-compact">
                         <PortugueseText text={pair.ptBrText} />
                       </p>
-                      <p className="text-sm text-[#6F6E69] break-words">
-                        {pair.ipaPtBr}
-                      </p>
+                      <p className="text-sm text-[#5F5A4F] break-words">{pair.ipaPtBr}</p>
                       <AudioButton
                         audioId={pair.audioBrId}
                         label="Escuchar Brasil"
@@ -289,21 +290,17 @@ export const PronunciationLabView: React.FC = () => {
                       />
                     </div>
 
-                    <div className="p-4 space-y-2.5 bg-[#FAFAFA]">
+                    <div className="rounded-[12px] border border-[#C6DAF3] bg-[#F2F6FC] p-4 space-y-2.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#1A1A1A]">
-                          Portugal (PT-PT · Objetivo)
-                        </span>
-                        <span className="text-[#9B9A97]">
+                        <span className="font-bold text-azul">Portugal (PT-PT · Objetivo)</span>
+                        <span className="text-[#5F5A4F]">
                           {pair.speaker === 'duarte' ? 'Duarte' : 'Raquel'}
                         </span>
                       </div>
                       <p className="phrase phrase-compact">
                         <PortugueseText text={pair.ptPtText} />
                       </p>
-                      <p className="text-sm text-[#6F6E69] break-words">
-                        {pair.ipaPtPt}
-                      </p>
+                      <p className="text-sm text-[#5F5A4F] break-words">{pair.ipaPtPt}</p>
                       <AudioButton
                         audioId={pair.audioPtId}
                         slowAudioId={pair.audioPtSlowId}
@@ -315,8 +312,8 @@ export const PronunciationLabView: React.FC = () => {
                     </div>
                   </div>
 
-                  <p className="text-[13.5px] text-[#5D5B54] border-l-2 border-[#E3E2DF] pl-3">
-                    <strong className="font-medium text-[#1A1A1A]">Articulación: </strong>
+                  <p className="text-[14px] text-[#4F4B42] border-l-3 border-[#E5A317] pl-3.5">
+                    <strong className="font-semibold text-[#16233B]">Articulación: </strong>
                     {pair.mouthTip}
                   </p>
 
@@ -325,14 +322,14 @@ export const PronunciationLabView: React.FC = () => {
                       type="button"
                       onClick={() => setOpenRecorderId(isRecOpen ? null : pair.id)}
                       aria-expanded={isRecOpen}
-                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6F6E69] hover:text-[#1A1A1A] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-azul hover:text-[#0D346E] cursor-pointer"
                     >
                       {isRecOpen ? (
-                        <ChevronDown className="h-3.5 w-3.5" />
+                        <ChevronDown className="h-4 w-4" />
                       ) : (
-                        <ChevronRight className="h-3.5 w-3.5" />
+                        <ChevronRight className="h-4 w-4" />
                       )}
-                      <Mic className="h-3.5 w-3.5" />
+                      <Mic className="h-3.5 w-3.5 text-[#C4532D]" />
                       <span>Practicar grabando mi voz</span>
                     </button>
 
@@ -349,23 +346,23 @@ export const PronunciationLabView: React.FC = () => {
           </div>
         </div>
       ) : (
-        /* Blind Ear Quiz */
-        <section className="max-w-xl space-y-6 pt-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#787774] border-b border-[#E9E9E7] pb-3">
+        /* Blind Ear Quiz Stage Card */
+        <section className="lisboa-card p-6 sm:p-8 max-w-xl space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#5F5A4F] border-b border-[#EFE6D4] pb-3.5">
             <span>
               {earFinished
                 ? `Ronda completada (${earDeck.length} pistas)`
                 : `Pista ${earIdx + 1} de ${earDeck.length}`}
             </span>
             <div className="flex items-center gap-3">
-              <span className="tabular-nums">
+              <span className="tabular-nums rounded-full bg-[#E8F0FA] px-2.5 py-0.5 text-azul">
                 Aciertos: {earScore.hits}/{earScore.total}
                 {accuracyPct !== null ? ` (${accuracyPct}%)` : ''}
               </span>
               <button
                 type="button"
                 onClick={shuffleEarDeck}
-                className="btn-secondary inline-flex items-center gap-1 px-2 py-1 text-xs cursor-pointer"
+                className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer"
                 title="Mezclar pistas y reiniciar contador"
               >
                 <Shuffle className="h-3 w-3" />
@@ -375,13 +372,13 @@ export const PronunciationLabView: React.FC = () => {
           </div>
 
           {earFinished ? (
-            <div className="callout-block p-6 space-y-4">
+            <div className="rounded-[13px] bg-gradient-to-br from-[#E8F0FA] to-[#FEF4D4]/70 border border-[#C6DAF3] p-6 space-y-4">
               <div className="space-y-1">
-                <p className="text-xs text-[#787774]">Resultado de la ronda</p>
-                <h2 className="doc-h2 text-[24px]">
+                <p className="editorial-kicker text-azul">Resultado de la ronda</p>
+                <h2 className="doc-h2 text-[28px]">
                   {earScore.hits}/{earDeck.length} ({accuracyPct ?? 0}%)
                 </h2>
-                <p className="text-[14.5px] text-[#5D5B54]">
+                <p className="text-[15px] text-[#4F4B42]">
                   {(accuracyPct ?? 0) >= 85
                     ? 'Tu oído ya distingue con claridad las vocales cerradas y la SH lisboeta.'
                     : (accuracyPct ?? 0) >= 65
@@ -392,17 +389,17 @@ export const PronunciationLabView: React.FC = () => {
               <button
                 type="button"
                 onClick={shuffleEarDeck}
-                className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-[13.5px] cursor-pointer"
+                className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-[14px] cursor-pointer"
               >
-                <Shuffle className="h-3.5 w-3.5" />
+                <Shuffle className="h-3.5 w-3.5 text-[#F6C13B]" />
                 <span>Nueva ronda mezclada</span>
               </button>
             </div>
           ) : (
             <>
               <div className="space-y-2">
-                <h2 className="doc-h2 text-[22px]">¿Portugal o Brasil?</h2>
-                <p className="text-[14.5px] text-[#6F6E69]">
+                <h2 className="doc-h2 text-[25px]">¿Portugal o Brasil?</h2>
+                <p className="text-[15px] text-[#5F5A4F]">
                   Reproduce el audio sin mirar el texto. Escucha la terminación en SH, la reducción de
                   la vocal E y si T/D suena seca o palatalizada.
                 </p>
@@ -413,9 +410,9 @@ export const PronunciationLabView: React.FC = () => {
                   type="button"
                   onClick={toggleEarAudio}
                   aria-pressed={isPlayingEar}
-                  className={`inline-flex items-center gap-2 rounded-[6px] border px-5 py-2.5 text-[14px] font-medium transition cursor-pointer ${
+                  className={`inline-flex items-center gap-2 rounded-[10px] border px-5 py-2.5 text-[14.5px] font-semibold transition cursor-pointer ${
                     isPlayingEar
-                      ? 'bg-[#2383E2] border-[#2383E2] text-white'
+                      ? 'bg-[#C4532D] border-[#C4532D] text-white'
                       : 'btn-primary'
                   }`}
                 >
@@ -431,13 +428,13 @@ export const PronunciationLabView: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <Play className="h-4 w-4 fill-current" />
+                      <Play className="h-4 w-4 fill-current text-[#F6C13B]" />
                       <span>Reproducir audio</span>
                     </>
                   )}
                 </button>
 
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#9B9A97]">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#8A8172]">
                   <kbd className="kbd-hint">R</kbd> audio
                   <kbd className="kbd-hint ml-1">1</kbd> PT-PT
                   <kbd className="kbd-hint ml-1">2</kbd> PT-BR
@@ -449,42 +446,42 @@ export const PronunciationLabView: React.FC = () => {
                   type="button"
                   disabled={earPicked !== null}
                   onClick={() => handleEarGuess('pt-PT')}
-                  className={`rounded-[6px] border px-4 py-4 text-left transition cursor-pointer disabled:cursor-default ${
+                  className={`rounded-[12px] border px-4 py-4 text-left transition cursor-pointer disabled:cursor-default ${
                     earPicked
                       ? currentEar.correctAccent === 'pt-PT'
-                        ? 'border-[#BBDAC0] bg-[#EDF3EC] text-[#1F4A29]'
+                        ? 'border-[#9ACBA8] bg-[#E7F2EA] text-[#1B4A2E]'
                         : earPicked === 'pt-PT'
-                        ? 'border-[#EAC2C2] bg-[#FDEBEC] text-[#802322]'
-                        : 'border-[#F1F1EF] text-[#9B9A97]'
-                      : 'border-[#E3E2DF] bg-white hover:bg-[#F7F6F3] text-[#1A1A1A]'
+                        ? 'border-[#E7AE9C] bg-[#FCECE4] text-[#8E3216]'
+                        : 'border-[#EFE6D4] text-[#8A8172]'
+                      : 'border-[#D4C6AB] bg-[#FAF5EB]/70 hover:bg-[#E8F0FA] hover:border-[#13468F] text-[#16233B]'
                   }`}
                 >
-                  <div className="text-xs text-[#9B9A97]">PT-PT</div>
-                  <div className="font-semibold text-[15px] mt-0.5">Portugal (Lisboa)</div>
+                  <div className="text-xs font-bold text-azul">PT-PT</div>
+                  <div className="font-semibold text-[16px] mt-0.5">Portugal (Lisboa)</div>
                 </button>
 
                 <button
                   type="button"
                   disabled={earPicked !== null}
                   onClick={() => handleEarGuess('pt-BR')}
-                  className={`rounded-[6px] border px-4 py-4 text-left transition cursor-pointer disabled:cursor-default ${
+                  className={`rounded-[12px] border px-4 py-4 text-left transition cursor-pointer disabled:cursor-default ${
                     earPicked
                       ? currentEar.correctAccent === 'pt-BR'
-                        ? 'border-[#BBDAC0] bg-[#EDF3EC] text-[#1F4A29]'
+                        ? 'border-[#9ACBA8] bg-[#E7F2EA] text-[#1B4A2E]'
                         : earPicked === 'pt-BR'
-                        ? 'border-[#EAC2C2] bg-[#FDEBEC] text-[#802322]'
-                        : 'border-[#F1F1EF] text-[#9B9A97]'
-                      : 'border-[#E3E2DF] bg-white hover:bg-[#F7F6F3] text-[#1A1A1A]'
+                        ? 'border-[#E7AE9C] bg-[#FCECE4] text-[#8E3216]'
+                        : 'border-[#EFE6D4] text-[#8A8172]'
+                      : 'border-[#D4C6AB] bg-[#FAF5EB]/70 hover:bg-[#E7F2EA] hover:border-[#26613E] text-[#16233B]'
                   }`}
                 >
-                  <div className="text-xs text-[#9B9A97]">PT-BR</div>
-                  <div className="font-semibold text-[15px] mt-0.5">Brasil</div>
+                  <div className="text-xs font-bold text-[#26613E]">PT-BR</div>
+                  <div className="font-semibold text-[16px] mt-0.5">Brasil</div>
                 </button>
               </div>
 
               {earPicked && (
                 <div className="callout-block p-4 space-y-2">
-                  <p className="text-[14px] font-semibold text-[#1A1A1A]">
+                  <p className="text-[14.5px] font-bold text-[#16233B]">
                     {earPicked === currentEar.correctAccent ? 'Correcto. ' : 'Incorrecto. '}
                     Corresponde a{' '}
                     {currentEar.correctAccent === 'pt-PT'
@@ -495,14 +492,14 @@ export const PronunciationLabView: React.FC = () => {
                   <p className="phrase phrase-compact">
                     “<PortugueseText text={currentEar.text} />”
                   </p>
-                  <p className="text-xs text-[#787774]">{currentEar.ruleTag}</p>
+                  <p className="text-xs font-medium text-[#5F5A4F]">{currentEar.ruleTag}</p>
                   <div className="pt-1">
                     <button
                       type="button"
                       onClick={nextEar}
-                      className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs cursor-pointer"
+                      className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs cursor-pointer"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
+                      <RefreshCw className="h-3.5 w-3.5 text-[#F6C13B]" />
                       <span>
                         {earIdx + 1 >= earDeck.length ? 'Ver resultado' : 'Siguiente pista'}
                       </span>

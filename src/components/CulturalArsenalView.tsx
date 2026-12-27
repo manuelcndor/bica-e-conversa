@@ -17,12 +17,12 @@ const CATEGORIES: ('Todos' | CulturalGem['category'])[] = [
 ];
 
 const CAT_BADGE: Record<string, string> = {
-  'Tondela & Beira Alta': 'bg-[#FDEBEC] text-[#9F2F2D]',
-  'Aveiro & Ria': 'bg-[#E7F3F8] text-[#1D5A8A]',
-  'Lisboa & Tascas': 'bg-[#FBF3DB] text-[#855E14]',
-  'Modismos Top': 'bg-[#EDF3EC] text-[#2B6338]',
-  'Falsos Amigos': 'bg-[#F1F1EF] text-[#37352F]',
-  'Cultura & Humor': 'bg-[#F1F1EF] text-[#5D5B54]',
+  'Tondela & Beira Alta': 'bg-[#FCECE4] text-[#A4381C] border border-[#F0C6B4]',
+  'Aveiro & Ria': 'bg-[#E8F0FA] text-[#13468F] border border-[#C6DAF3]',
+  'Lisboa & Tascas': 'bg-[#FEF4D4] text-[#855307] border border-[#EDD184]',
+  'Modismos Top': 'bg-[#E7F2EA] text-[#26613E] border border-[#C2DEC9]',
+  'Falsos Amigos': 'bg-[#F3ECDD] text-[#4F4B42] border border-[#DDD0B6]',
+  'Cultura & Humor': 'bg-[#F3ECDD] text-[#5F5A4F] border border-[#DDD0B6]',
 };
 
 export const CulturalArsenalView: React.FC = () => {
@@ -47,107 +47,104 @@ export const CulturalArsenalView: React.FC = () => {
   }, [selectedCat, search]);
 
   return (
-    <article className="space-y-7 pb-16">
-      <header className="space-y-4">
-        <div className="space-y-2">
-          <h1 className="doc-h1">
-            Guía cultural y modismos
-          </h1>
-          <p className="text-[17px] text-[#6F6E69] leading-relaxed">
-            Referencias de Tondela (Beira Alta), Aveiro y Lisboa, junto a modismos locales y falsos
-            amigos del español.
-          </p>
-        </div>
-
-        {/* Search + Notion underline filters */}
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[220px] max-w-md">
-              <Search className="h-4 w-4 text-[#9B9A97] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label="Filtrar guía cultural"
-                placeholder="Filtrar por Tondela, ovos moles, bacalhau, esquisito..."
-                className="w-full h-9 rounded-[6px] border border-[#E3E2DF] bg-[#FAFAFA] pl-9 pr-8 text-[13.5px] text-[#1A1A1A] placeholder:text-[#9B9A97] focus:bg-white focus:border-[#2383E2] focus:outline-none"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  aria-label="Limpiar filtro"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[4px] p-1 text-[#9B9A97] hover:bg-[#EFEFED] hover:text-[#1A1A1A] cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-            <span className="tabular-nums text-xs text-[#9B9A97]">
-              {filtered.length} de {courseData.culturalGems.length}
-            </span>
+    <article className="space-y-7 pb-20">
+      <header className="lisboa-card overflow-hidden">
+        <div className="azulejo-frieze" aria-hidden="true" />
+        <div className="p-5 sm:p-7 space-y-5">
+          <div className="space-y-1.5">
+            <p className="editorial-kicker">Referencias locales y guiños culturales</p>
+            <h1 className="doc-h1">Guía cultural y modismos</h1>
+            <p className="text-[16.5px] text-[#5F5A4F] leading-relaxed">
+              Referencias de Tondela (Beira Alta), Aveiro y Lisboa, junto a modismos locales y falsos
+              amigos del español.
+            </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Categorías culturales"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#E9E9E7]"
-          >
-            {CATEGORIES.map((cat) => {
-              const active = selectedCat === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedCat(cat)}
-                  className={`pb-2.5 text-[13.5px] font-medium whitespace-nowrap border-b-2 -mb-px transition cursor-pointer ${
-                    active
-                      ? 'border-[#1A1A1A] text-[#1A1A1A]'
-                      : 'border-transparent text-[#787774] hover:text-[#1A1A1A]'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
+          <div className="space-y-3.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative flex-1 min-w-[220px] max-w-md">
+                <Search className="h-4 w-4 text-azul/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  aria-label="Filtrar guía cultural"
+                  placeholder="Filtrar por Tondela, ovos moles, bacalhau, esquisito..."
+                  className="w-full h-10 rounded-[10px] border border-[#DDD0B6] bg-[#FAF5EB]/70 pl-10 pr-8 text-[14px] text-[#16233B] placeholder:text-[#8A8172] focus:bg-[#FFFDF8] focus:border-[#13468F] focus:outline-none transition"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label="Limpiar filtro"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[6px] p-1 text-[#8A8172] hover:bg-[#EFE6D4] hover:text-[#16233B] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              <span className="tabular-nums rounded-full bg-[#F3ECDD] px-2.5 py-1 text-xs font-semibold text-[#5F5A4F]">
+                {filtered.length} de {courseData.culturalGems.length}
+              </span>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Categorías culturales"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {CATEGORIES.map((cat) => {
+                const active = selectedCat === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedCat(cat)}
+                    className={`rounded-full px-3 py-1 text-[13px] font-semibold whitespace-nowrap border transition cursor-pointer ${
+                      active
+                        ? 'bg-[#13468F] border-[#13468F] text-[#FFFDF8] shadow-xs'
+                        : 'bg-[#FAF5EB] border-[#E4D8BF] text-[#5F5A4F] hover:bg-[#F3ECDD] hover:text-[#16233B]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Clean Document Rows */}
-      <div className="divide-y divide-[#E9E9E7] border-b border-[#E9E9E7]">
+      {/* Cultural Porcelain Cards */}
+      <div className="space-y-4">
         {filtered.map((gem) => {
           const isSaved = savedKeys.has(gem.id);
           return (
-            <section key={gem.id} className="py-6 space-y-3">
+            <section key={gem.id} className="lisboa-card p-5 sm:p-6 space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div className="space-y-1 flex-1 min-w-0">
+                <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`inline-block rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${
-                        CAT_BADGE[gem.category] || 'bg-[#F1F1EF] text-[#37352F]'
+                      className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        CAT_BADGE[gem.category] || 'bg-[#F3ECDD] text-[#4F4B42]'
                       }`}
                     >
                       {gem.category}
                     </span>
                     {gem.regionBadge && (
-                      <span className="text-[11.5px] text-[#9B9A97]">
-                        {gem.regionBadge}
-                      </span>
+                      <span className="text-[12px] text-[#8A8172]">{gem.regionBadge}</span>
                     )}
                   </div>
-                  <h2 className="doc-h2 text-[19px] pt-1">
-                    {gem.title}
-                  </h2>
+                  <h2 className="doc-h2 text-[20px] pt-0.5">{gem.title}</h2>
                   <p className="phrase">
                     <PortugueseText text={gem.ptPt} />
                   </p>
-                  <p className="text-[16px] text-[#5D5B54]">{gem.esMeaning}</p>
-                  <div className="pt-0.5 flex flex-wrap items-baseline gap-x-3 text-[13px]">
-                    <span className="font-medium text-[#1D5A8A]">{gem.spanishCue}</span>
-                    <span className="text-sm text-[#6F6E69] break-words">{gem.ipa}</span>
+                  <p className="text-[16px] text-[#4F4B42]">{gem.esMeaning}</p>
+                  <div className="pt-0.5 flex flex-wrap items-baseline gap-x-3 text-[13.5px]">
+                    <span className="font-semibold text-azul">{gem.spanishCue}</span>
+                    <span className="text-sm text-[#6B6457] break-words">{gem.ipa}</span>
                   </div>
                 </div>
 
@@ -166,30 +163,32 @@ export const CulturalArsenalView: React.FC = () => {
                       })
                     }
                     aria-pressed={isSaved}
-                    className={`inline-flex items-center justify-center rounded-[6px] border p-1.5 transition cursor-pointer ${
+                    className={`inline-flex items-center justify-center rounded-[9px] border p-1.5 transition cursor-pointer ${
                       isSaved
-                        ? 'bg-[#FBF3DB] border-[#E7D39B] text-[#855E14]'
-                        : 'bg-white border-[#E3E2DF] text-[#9B9A97] hover:bg-[#F7F6F3] hover:text-[#1A1A1A]'
+                        ? 'bg-[#FEF4D4] border-[#E5A317] text-[#855307]'
+                        : 'bg-[#FFFDF8] border-[#D4C6AB] text-[#8A8172] hover:bg-[#F3ECDD] hover:text-[#16233B]'
                     }`}
                     title={isSaved ? 'Guardada en Mi cuaderno' : 'Guardar en Mi cuaderno'}
-                    aria-label={isSaved ? 'Quitar frase de Mi cuaderno' : 'Guardar frase en Mi cuaderno'}
+                    aria-label={
+                      isSaved ? 'Quitar frase de Mi cuaderno' : 'Guardar frase en Mi cuaderno'
+                    }
                   >
                     <Bookmark className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`} />
                   </button>
                 </div>
               </div>
 
-              <p className="text-[13.5px] text-[#5D5B54] leading-relaxed">
-                <strong className="font-medium text-[#1A1A1A]">Contexto cultural: </strong>
+              <p className="text-[14px] text-[#4F4B42] leading-relaxed">
+                <strong className="font-semibold text-[#A4381C]">Contexto cultural: </strong>
                 {gem.whyItSurprises}
               </p>
 
-              <div className="callout-block px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-[11px] bg-[#FAF5EB] border border-[#E6DAC2] border-l-4 border-l-[#13468F] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <p className="phrase phrase-compact">
                     “<PortugueseText text={gem.examplePt} />”
                   </p>
-                  <p className="text-[13px] text-[#6F6E69]">{gem.exampleEs}</p>
+                  <p className="text-[13.5px] text-[#5F5A4F]">{gem.exampleEs}</p>
                 </div>
                 <AudioButton
                   audioId={gem.exampleAudioId}
@@ -205,8 +204,8 @@ export const CulturalArsenalView: React.FC = () => {
       </div>
 
       {filtered.length === 0 && (
-        <div className="py-10 text-center space-y-2">
-          <p className="text-[14px] text-[#9B9A97]">No hay resultados para ese filtro.</p>
+        <div className="lisboa-card py-10 text-center space-y-2.5">
+          <p className="text-[14.5px] text-[#5F5A4F]">No hay resultados para ese filtro.</p>
           {(search || selectedCat !== 'Todos') && (
             <button
               type="button"
@@ -214,7 +213,7 @@ export const CulturalArsenalView: React.FC = () => {
                 setSearch('');
                 setSelectedCat('Todos');
               }}
-              className="btn-secondary px-3 py-1.5 text-xs cursor-pointer"
+              className="btn-secondary px-3.5 py-1.5 text-xs cursor-pointer"
             >
               Ver toda la guía
             </button>

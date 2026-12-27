@@ -194,9 +194,9 @@ export const ShadowingRecorder: React.FC<ShadowingRecorderProps> = ({
   const formattedTime = `0:${String(elapsedSec).padStart(2, '0')}`;
 
   return (
-    <div className="mt-3 rounded-[6px] border border-[#E9E9E7] bg-[#F7F6F3] px-3.5 py-2.5">
+    <div className="mt-3 rounded-[11px] border border-[#E4D8BF] bg-[#F6EFE1] px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-[#6F6E69]">
+        <span className="text-xs font-semibold text-[#5F5A4F]">
           Práctica de voz (graba y compara contra el audio de Lisboa)
         </span>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -204,17 +204,17 @@ export const ShadowingRecorder: React.FC<ShadowingRecorderProps> = ({
             <button
               type="button"
               onClick={startRecording}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#D3D1CB] bg-white px-2.5 py-1 text-xs font-medium text-[#1A1A1A] hover:bg-[#EFEFED] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#D4C6AB] bg-[#FFFDF8] px-2.5 py-1 text-xs font-semibold text-[#16233B] hover:bg-[#FCECE4] hover:border-[#C4532D]/40 transition cursor-pointer"
               aria-label={`Grabar ${phraseLabel}`}
             >
-              <Mic className="h-3.5 w-3.5 text-[#9F2F2D]" />
+              <Mic className="h-3.5 w-3.5 text-[#C4532D]" />
               <span>{recordedUrl ? 'Grabar otra vez' : 'Grabar'}</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={stopRecording}
-              className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#9F2F2D] px-2.5 py-1 text-xs font-medium text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#C4532D] px-2.5 py-1 text-xs font-semibold text-white cursor-pointer"
             >
               <Square className="h-3 w-3 fill-current" />
               <span>Detener</span>
@@ -227,10 +227,10 @@ export const ShadowingRecorder: React.FC<ShadowingRecorderProps> = ({
                 type="button"
                 onClick={toggleUserRecording}
                 aria-pressed={playingUser}
-                className={`inline-flex items-center gap-1 rounded-[6px] border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 rounded-[8px] border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                   playingUser
-                    ? 'bg-[#2383E2] border-[#2383E2] text-white'
-                    : 'border-[#E3E2DF] bg-white text-[#37352F] hover:bg-[#EFEFED]'
+                    ? 'bg-[#C4532D] border-[#C4532D] text-white'
+                    : 'border-[#D4C6AB] bg-[#FFFDF8] text-[#16233B] hover:bg-[#EFE6D4]'
                 }`}
               >
                 {playingUser ? (
@@ -244,7 +244,7 @@ export const ShadowingRecorder: React.FC<ShadowingRecorderProps> = ({
                 type="button"
                 disabled={comparing}
                 onClick={() => void playABComparison()}
-                className="inline-flex items-center gap-1 rounded-[6px] bg-[#1A1A1A] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#33322E] disabled:opacity-50 transition cursor-pointer"
+                className="btn-primary inline-flex items-center gap-1 px-2.5 py-1 text-xs disabled:opacity-50 cursor-pointer"
               >
                 <Repeat className="h-3 w-3" />
                 <span>{comparing ? 'Reproduciendo...' : 'Nativo → Yo'}</span>
@@ -256,11 +256,11 @@ export const ShadowingRecorder: React.FC<ShadowingRecorderProps> = ({
 
       {recording && (
         <div className="mt-2.5 flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#9F2F2D] animate-pulse" />
-          <span className="tabular-nums text-[11px] text-[#9F2F2D]">REC {formattedTime}</span>
-          <div className="h-1.5 flex-1 rounded-xs bg-[#E3E2DF] overflow-hidden">
+          <span className="h-2 w-2 rounded-full bg-[#C4532D] animate-pulse" />
+          <span className="tabular-nums text-[11px] font-semibold text-[#C4532D]">REC {formattedTime}</span>
+          <div className="h-1.5 flex-1 rounded-full bg-[#E4D8BF] overflow-hidden">
             <div
-              className="h-full bg-[#9F2F2D] transition-all duration-75"
+              className="h-full bg-[#C4532D] transition-all duration-75"
               style={{ width: `${Math.max(6, level)}%` }}
             />
           </div>
@@ -268,7 +268,7 @@ export const ShadowingRecorder: React.FC<ShadowingRecorderProps> = ({
       )}
 
       {micError && (
-        <p role="alert" className="mt-2 text-xs text-[#9F2F2D]">
+        <p role="alert" className="mt-2 text-xs text-[#A4381C]">
           {micError}
         </p>
       )}
